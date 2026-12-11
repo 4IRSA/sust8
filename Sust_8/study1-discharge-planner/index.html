@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marine discharge planner</title>
+<meta name="description" content="An interactive demonstration of a marine discharge planner. Choose a site, a substance, the discharge rate, duration, season and tide, and see a top-down map of the plume, the concentration at the edge of the mixing zone, and the best months to discharge. Works like an engineering planning tool or a digital twin dashboard.">
+<style>
+/* VOICE: an operations planning tool for an executive demo, calm and exact
+   IDEA: the console of a marine discharge digital twin
+   PICTURE: a live top-down plume map, coloured against the permit criterion
+   COLOUR and TYPE: Aramco-KFUPM navy and teal, one amber/red alert scale; Inter
+   LAYOUT: controls left, map centre, verdict and month windows right */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f8,#0b1622);--panel:light-dark(#ffffff,#122233);--ink:light-dark(#0e2841,#e6eef5);--mute:light-dark(#5b6b7b,#93a7b8);--line:light-dark(#dce6ec,#21384d);--teal:#087f84;--blue:#2463a8;--ok:#2fa66a;--warn:#f29f05;--bad:#d64545;--sea:light-dark(#2b6f8f,#173f57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:14px max(3vw,16px);background:#0e2841;color:#fff}
+.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.01em}
+.top p{margin:0;color:#7fd3dc;font-size:14px}
+.demo{font-size:13px;color:#f2c94c;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr) minmax(0,320px);gap:16px;padding:16px max(3vw,16px);max-width:1500px;margin:0 auto}
+@media(max-width:1100px){.wrap{grid-template-columns:minmax(0,290px) minmax(0,1fr)}.side{grid-column:1/-1}}
+@media(max-width:700px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--teal)}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+label:first-of-type{margin-top:0}
+select,input[type=range]{width:100%}
+select{font:16px Inter,sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+input[type=range]{accent-color:var(--teal);height:32px}
+.val{float:right;font-weight:700;color:var(--blue)}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--bg);padding:4px;border-radius:10px}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.seg button{font:600 14px Inter,sans-serif;border:0;border-radius:7px;padding:10px 4px;min-height:40px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #17a9c6;outline-offset:2px}
+.derived{margin-top:14px;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:14px;color:var(--mute)}
+.derived b{color:var(--ink)}
+</style>
+<header class="top">
+  <div><h1>Marine discharge planner</h1><p>Predict before you discharge · Phase VIII, Study 1</p></div>
+  <div style="text-align:right"><div class="demo">Illustrative demonstration with example values, not a validated model</div><a href="../index.html" style="color:#cfe3ec;font-size:13px;font-weight:600;text-decoration:none">&larr; All Phase VIII tools</a></div>
+</header>
+<main class="wrap">
+  <section class="card" aria-label="Discharge plan">
+    <h2>1 · Describe the discharge</h2>
+    <label for="site">Site</label>
+    <select id="site"></select>
+    <label for="sub">Substance (example values)</label>
+    <select id="sub"></select>
+    <label for="rate">Discharge rate <span class="val" id="rateV"></span></label>
+    <input id="rate" type="range" min="10" max="200" step="5" value="50">
+    <label for="dur">Duration <span class="val" id="durV"></span></label>
+    <input id="dur" type="range" min="1" max="48" step="1" value="6">
+    <label>Season</label>
+    <div class="seg" id="season" role="group" aria-label="Season"></div>
+    <label>Tide</label>
+    <div class="seg two" id="tide" role="group" aria-label="Tide"></div>
+    <div class="derived" id="derived"></div>
+  </section>
+
+<style>
+.mapcard{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.maphead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.maphead h2{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);align-items:center}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.fig{position:relative;min-height:420px;flex:1;background:var(--sea)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.note{padding:10px 16px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+  <section class="card mapcard" aria-label="Plume map">
+    <div class="maphead">
+      <h2>2 · See where it goes</h2>
+      <div class="legend">
+        <span><i class="sw" style="background:#d64545"></i>Above criterion</span>
+        <span><i class="sw" style="background:#f29f05"></i>Close to criterion</span>
+        <span><i class="sw" style="background:#f6d7a7"></i>Well diluted</span>
+        <span><i class="sw" style="border:2px dashed currentColor;background:transparent"></i>Mixing-zone edge</span>
+      </div>
+    </div>
+    <div class="fig" id="fig"><canvas id="cv" role="img" aria-label="Top-down map of the discharge plume"></canvas></div>
+    <div class="note" id="mapnote"></div>
+  </section>
+
+<style>
+.side{display:flex;flex-direction:column;gap:16px}
+.verdict{border-radius:12px;padding:18px;color:#fff;background:var(--ok)}
+.verdict small{display:block;font-size:13px;font-weight:600;opacity:.9}
+.verdict strong{display:block;font-size:34px;line-height:1.1;margin:4px 0}
+.verdict span{font-size:14px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+.meter{height:12px;border-radius:6px;background:var(--bg);position:relative;margin:14px 0 4px;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.meter em{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.mlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.months button{border:0;border-radius:6px;padding:10px 0;min-height:44px;font:700 13px Inter,sans-serif;color:#fff;cursor:pointer}
+.months button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.best{font-size:14px;color:var(--mute);margin:10px 0 0}
+.btn{width:100%;font:700 15px Inter,sans-serif;border:0;border-radius:10px;padding:14px;min-height:48px;background:var(--blue);color:#fff;cursor:pointer}
+dialog{border:0;border-radius:14px;padding:0;max-width:620px;width:92vw;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(6,16,28,.6)}
+.dl{padding:20px}
+.dl h3{margin:0 0 10px;font-size:20px}
+.dl pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;background:var(--bg);padding:14px;border-radius:8px;max-height:52vh;overflow:auto}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.row button{font:600 15px Inter,sans-serif;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.row .pri{background:var(--teal);border-color:var(--teal);color:#fff}
+</style>
+  <aside class="side" aria-label="Result">
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <div class="card">
+      <h2>3 · Check against the permit</h2>
+      <div class="kpi">
+        <div><b id="kC">–</b><span>Predicted at edge (mg/L)</span></div>
+        <div><b id="kL">–</b><span>Permit criterion (mg/L)</span></div>
+        <div><b id="kS">–</b><span>Dilution at edge</span></div>
+        <div><b id="kD">–</b><span>Distance to meet criterion</span></div>
+      </div>
+      <div class="meter" aria-hidden="true"><i id="mFill"></i><em id="mLine"></em></div>
+      <div class="mlab"><span>0</span><span>criterion</span><span>2 × criterion</span></div>
+    </div>
+    <div class="card">
+      <h2>4 · Pick the best window</h2>
+      <div class="months" id="months"></div>
+      <p class="best" id="best"></p>
+    </div>
+    <button class="btn" id="rep">Create screening summary</button>
+  </aside>
+</main>
+<dialog id="dlg"><div class="dl"><h3>Discharge screening summary</h3><pre id="repTxt"></pre>
+<div class="row"><button id="copy">Copy text</button><button class="pri" id="close">Close</button></div></div></dialog>
+
+<script>
+{
+const SITES=[{n:"Platform A · 22 m deep",H:22,L:100},{n:"Platform B · 15 m deep",H:15,L:100},{n:"Nearshore outfall C · 8 m deep",H:8,L:50}];
+const SUBS=[{n:"Biocide (example)",c0:50,crit:0.5,bg:0.02},{n:"Corrosion inhibitor (example)",c0:30,crit:0.8,bg:0.01},{n:"Hydrotest water (example)",c0:20,crit:1.0,bg:0.05}];
+const SEAS=[{n:"Winter",m:0},{n:"Spring",m:3},{n:"Summer",m:7},{n:"Autumn",m:9}];
+const MU=[0.25,0.24,0.22,0.20,0.18,0.14,0.12,0.12,0.14,0.17,0.20,0.23],MST=[1,1,0.95,0.85,0.75,0.62,0.58,0.58,0.65,0.78,0.9,1],MDIR=["south-east","south-east","south-east","south-east","south","south","south","south","south","south-east","south-east","south-east"];
+const TIDES=[{n:"Spring tide",k:1.3},{n:"Neap tide",k:0.7}];
+const MON="JFMAMJJASOND", MSEA=[0,0,1,1,1,2,2,2,2,3,3,0], MNAME=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const st={site:1,sub:0,rate:50,dur:6,tide:1,month:1};
+const $=id=>document.getElementById(id);
+$("site").innerHTML=SITES.map((s,i)=>`<option value="${i}">${s.n}</option>`).join("");
+$("sub").innerHTML=SUBS.map((s,i)=>`<option value="${i}">${s.n}</option>`).join("");
+$("season").innerHTML=SEAS.map((s,i)=>`<button type="button" data-i="${i}">${s.n}</button>`).join("");
+$("tide").innerHTML=TIDES.map((s,i)=>`<button type="button" data-i="${i}">${s.n}</button>`).join("");
+$("site").value=st.site;
+
+function model(o){
+  const s=SITES[o.site],b=SUBS[o.sub],m=o.month,u=MU[m]*TIDES[o.tide].k,str=MST[m];
+  const se={n:SEAS[MSEA[m]].n,dir:MDIR[m]};
+  const S1=10+50*(u/0.2)*(s.H/15)*str/Math.sqrt(o.rate/50);
+  const acc=1+0.12*Math.log2(Math.max(1,o.dur/6));
+  const Sx=x=>S1*(1+2.5*(x/100)*Math.sqrt(u/0.2)*str);
+  const C=x=>b.c0*acc/Sx(x)+b.bg;
+  const Ce=C(s.L);
+  let dMeet=0;for(let x=0;x<=2000;x+=5){if(C(x)<=b.crit){dMeet=x;break}dMeet=x}
+  const ratio=Ce/b.crit;
+  const xr=2.8*s.L,yr=0.75*s.L,sr=0.06*s.L+0.25*xr*(0.6+0.4*str);
+  const Crec=(C(xr)-b.bg)*Math.exp(-(yr*yr)/(2*sr*sr))+b.bg;
+  return {s,b,se,u,str,S1,acc,Sx,C,Ce,Sedge:Sx(s.L)/acc,dMeet,ratio,status:ratio<=0.8?0:ratio<=1?1:2,xr,yr,rec:Crec/b.crit};
+}
+const STAT=[{t:"Within criterion",c:"var(--ok)",m:"#2fa66a"},{t:"Close to criterion",c:"var(--warn)",m:"#f29f05"},{t:"Above criterion",c:"var(--bad)",m:"#d64545"}];
+const fmt=v=>v>=10?v.toFixed(0):v>=1?v.toFixed(2):v.toFixed(3);
+
+const cv=$("cv"),fig=$("fig");let R=null,t0=performance.now(),parts=[];
+for(let i=0;i<90;i++)parts.push({x:Math.random(),y:Math.random(),v:0.6+Math.random()*0.8});
+function draw(now){
+  const W=fig.clientWidth,H=fig.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+  const r=R,L=r.s.L,span=4.2*L;const px=W*0.8/span;
+  const ox=Math.round(W*0.14),oy=Math.round(H*0.42);
+  g.fillStyle=getComputedStyle(fig).backgroundColor;g.fillRect(0,0,W,H);
+  g.fillStyle="#c9b79a";g.beginPath();g.moveTo(0,0);g.lineTo(W*0.1,0);g.quadraticCurveTo(W*0.05,H*0.35,W*0.02,H*0.6);g.lineTo(0,H*0.7);g.fill();
+  const step=4,crit=r.b.crit;
+  for(let yy=0;yy<H;yy+=step){for(let xx=ox;xx<W;xx+=step){
+    const x=(xx-ox)/px,y=(yy-oy)/px;const sig=0.06*L+0.25*x*(0.6+0.4*r.str);
+    const c=(r.C(x)-r.b.bg)*Math.exp(-(y*y)/(2*sig*sig))+r.b.bg;const q=c/crit;
+    if(q<0.12)continue;
+    g.fillStyle=q>=1?"rgba(214,69,69,.92)":q>=0.8?"rgba(242,159,5,.9)":q>=0.4?"rgba(242,184,128,.85)":"rgba(246,215,167,"+(0.25+0.5*(q-0.12)/0.28).toFixed(2)+")";
+    g.fillRect(xx,yy,step,step)}}
+  const tt=(now-t0)/1000;g.fillStyle="rgba(255,255,255,.55)";
+  for(const p of parts){const x=((p.x+tt*0.02*p.v*(r.u/0.2))%1)*W,y=p.y*H;g.fillRect(x,y,7,1.6)}
+  g.setLineDash([7,6]);g.lineWidth=2;g.strokeStyle="#fff";g.beginPath();g.arc(ox,oy,L*px,0,7);g.stroke();g.setLineDash([]);
+  g.fillStyle="#0e2841";g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();g.arc(ox,oy,6,0,7);g.fill();g.stroke();
+  const rx=ox+r.xr*px,ry=oy+r.yr*px;
+  g.fillStyle="#ff8a5c";for(const [a,b,s] of [[0,0,9],[10,-4,7],[-9,3,7],[3,8,6]]){g.beginPath();g.arc(rx+a,ry+b,s,0,7);g.fill()}
+  g.font="600 13px Inter,sans-serif";g.fillStyle="#fff";g.textBaseline="middle";
+  g.textAlign="center";g.fillText("Outfall",ox,oy+L*px+16);g.fillText("Mixing-zone edge ("+L+" m)",ox+L*px*0.3,oy-L*px-14);g.textAlign="left";g.fillText("Coral habitat",rx+16,ry);
+  const bar=L;g.fillRect(W-24-bar*px,H-22,bar*px,3);g.fillText(bar+" m",W-24-bar*px,H-36);
+  g.beginPath();g.moveTo(W-150,28);g.lineTo(W-60,28);g.strokeStyle="#fff";g.lineWidth=3;g.stroke();g.beginPath();g.moveTo(W-60,20);g.lineTo(W-46,28);g.lineTo(W-60,36);g.fill();
+  g.fillText("Current",W-150,46);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(draw);
+}
+function update(){
+  st.rate=+$("rate").value;st.dur=+$("dur").value;st.site=+$("site").value;st.sub=+$("sub").value;
+  R=model(st);const r=R,S=STAT[r.status];
+  $("rateV").textContent=st.rate+" m³/h";$("durV").textContent=st.dur+" h";
+  for(const b of $("season").children)b.setAttribute("aria-pressed",+b.dataset.i===MSEA[st.month]);
+  for(const b of $("tide").children)b.setAttribute("aria-pressed",+b.dataset.i===st.tide);
+  $("derived").innerHTML=`${MNAME[st.month]} conditions · total volume <b>${(st.rate*st.dur).toLocaleString()} m³</b> · current <b>${r.u.toFixed(2)} m/s</b> toward the ${r.se.dir}`;
+  const v=$("verdict");v.style.background=S.c;
+  v.innerHTML=`<small>Predicted at the mixing-zone edge</small><strong>${S.t}</strong><span>${(r.ratio*100).toFixed(0)}% of the permit criterion · ${MNAME[st.month]}, ${TIDES[st.tide].n.toLowerCase()}</span>`;
+  $("kC").textContent=fmt(r.Ce);$("kL").textContent=fmt(r.b.crit);$("kS").textContent=Math.round(r.Sedge)+" ×";
+  $("kD").textContent=r.dMeet>=2000?"> 2 km":r.dMeet+" m";
+  $("mFill").style.width=Math.min(100,r.ratio*50)+"%";$("mFill").style.background=S.m;$("mLine").style.left="50%";
+  const ms=MON.split("").map((m,i)=>model({...st,month:i}).status);
+  $("months").innerHTML=ms.map((s,i)=>`<button type="button" data-m="${i}" aria-pressed="${i===st.month}" title="${MNAME[i]}: ${STAT[s].t}" style="background:${STAT[s].m}">${MON[i]}</button>`).join("");
+  const good=ms.map((s,i)=>s===0?MNAME[i]:null).filter(Boolean);
+  $("best").textContent=good.length?`Best months for this plan: ${good.join(", ")}.`:"No month meets the criterion: reduce the rate, shorten the discharge or choose another site.";
+  $("mapnote").textContent=`Coral habitat ${Math.round(r.xr)} m down-current: ${r.rec<0.1?"below 10%":Math.round(r.rec*100)+"%"} of the criterion. Colours compare the predicted concentration with the permit criterion.`;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)draw(performance.now());
+}
+$("season").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.month=SEAS[+b.dataset.i].m;update()});
+$("tide").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.tide=+b.dataset.i;update()});
+$("months").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.month=+b.dataset.m;update()});
+for(const id of ["rate","dur","site","sub"])$(id).addEventListener("input",update);
+$("rep").addEventListener("click",()=>{const r=R;
+  $("repTxt").textContent=[`Site: ${r.s.n} (mixing zone ${r.s.L} m)`,`Substance: ${r.b.n}, ${r.b.c0} mg/L in the effluent`,`Plan: ${st.rate} m³/h for ${st.dur} h (${(st.rate*st.dur).toLocaleString()} m³)`,`Conditions: ${MNAME[st.month]} (${r.se.n.toLowerCase()}), ${TIDES[st.tide].n.toLowerCase()}`,``,`Predicted at mixing-zone edge: ${fmt(r.Ce)} mg/L`,`Permit criterion: ${fmt(r.b.crit)} mg/L (${(r.ratio*100).toFixed(0)}%)`,`Dilution at edge: ${Math.round(r.Sedge)} times`,`Criterion met at: ${r.dMeet>=2000?"more than 2 km":r.dMeet+" m"} from the outfall`,`Coral habitat (${Math.round(r.xr)} m): ${Math.round(r.rec*100)}% of the criterion`,`Screening result: ${STAT[r.status].t}`,``,`Illustrative result with example values. Not a compliance determination.`].join("\n");
+  $("dlg").showModal()});
+$("close").addEventListener("click",()=>$("dlg").close());
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("repTxt").textContent);$("copy").textContent="Copied"}catch(e){$("copy").textContent="Select and copy"}});
+const ro=new ResizeObserver(()=>{if(R)draw(performance.now())});ro.observe(fig);
+update();requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

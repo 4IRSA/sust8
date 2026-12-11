@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gulf chemical risk explorer</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f8,#0b1622);--panel:light-dark(#ffffff,#122233);--ink:light-dark(#0e2841,#e6eef5);--mute:light-dark(#5b6b7b,#93a7b8);--line:light-dark(#dce6ec,#21384d);--soft:light-dark(#eef3f6,#0f1d2c);--teal:#087f84;--blue:#2463a8;--ok:#2fa66a;--warn:#f29f05;--bad:#d64545;--acc:#b0602a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:14px max(3vw,16px);background:#0e2841;color:#fff;border-bottom:4px solid var(--acc)}
+.top h1{margin:0;font-size:22px;font-weight:700}
+.top p{margin:0;color:#7fd3dc;font-size:14px}
+.top a{color:#cfe3ec;font-size:13px;text-decoration:none;font-weight:600}
+.top a:hover{text-decoration:underline}
+.demo{font-size:13px;color:#f2c94c;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,330px);gap:16px;padding:16px max(3vw,16px);max-width:1560px;margin:0 auto}
+@media(max-width:1150px){.wrap{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.side{grid-column:1/-1}}
+@media(max-width:720px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--acc)}
+label,.lab{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.card>label:first-of-type,.card>.lab:first-of-type{margin-top:0}
+select,input[type=range]{width:100%}
+select{font:16px Inter,"Segoe UI",sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+input[type=range]{accent-color:var(--acc);height:32px}
+.val{float:right;font-weight:700;color:var(--blue)}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:10px}
+.seg.c3{grid-template-columns:repeat(3,1fr)}
+.seg button{font:600 14px Inter,"Segoe UI",sans-serif;border:0;border-radius:7px;padding:9px 4px;min-height:40px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #17a9c6;outline-offset:2px}
+.derived{margin-top:14px;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px;color:var(--mute)}
+.derived b{color:var(--ink)}
+.figcard{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.fighead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.fighead h2{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);align-items:center}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.fig{padding:10px 12px;flex:1}
+.fig svg{width:100%;height:auto;display:block}
+.fig svg text{font-family:Inter,"Segoe UI",sans-serif}
+.note{padding:10px 16px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+.side{display:flex;flex-direction:column;gap:16px}
+.verdict{border-radius:12px;padding:18px;color:#fff;background:var(--ok)}
+.verdict small{display:block;font-size:13px;font-weight:600;opacity:.92}
+.verdict strong{display:block;font-size:30px;line-height:1.1;margin:4px 0}
+.verdict span{font-size:14px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:700;text-align:center;padding:4px}
+th:first-child,td:first-child{text-align:left}
+td{padding:5px 4px;border-top:1px solid var(--line);text-align:center}
+.chip{display:inline-block;min-width:58px;padding:3px 8px;border-radius:99px;color:#fff;font-size:12px;font-weight:700}
+.small{font-size:13px;color:var(--mute);margin:10px 0 0}
+ul.tight{margin:6px 0 0;padding-left:18px;font-size:14px}
+ul.tight li{margin:3px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Gulf chemical risk explorer</h1><p>Chemical safety by season · Phase VIII, Study 2</p></div>
+  <div style="text-align:right"><div class="demo">Illustrative demonstration with example values, not a validated model</div><a href="../index.html">&larr; All Phase VIII tools</a></div>
+</header>
+<main class="wrap">
+
+<section class="card" aria-label="Test set-up">
+  <h2>1 · Choose the test</h2>
+  <label for="chem">Chemical (unnamed examples)</label>
+  <select id="chem"></select>
+  <div class="lab">Gulf test species</div>
+  <div class="seg" id="sp" role="group" aria-label="Species"></div>
+  <label for="temp">Water temperature <span class="val" id="tempV"></span></label>
+  <input id="temp" type="range" min="18" max="36" step="0.5" value="34">
+  <div class="seg" id="seas" role="group" aria-label="Season presets"></div>
+  <label for="exp">Expected exposure, from Study 1 <span class="val" id="expV"></span></label>
+  <input id="exp" type="range" min="-3" max="1" step="0.05" value="-0.52">
+  <div class="derived" id="derived"></div>
+</section>
+<section class="card figcard" aria-label="Effect charts">
+  <div class="fighead"><h2>2 · See how heat changes the effect</h2>
+    <div class="legend"><span><i class="sw" style="background:#94a3b8"></i>Standard test, 20 °C</span><span><i class="sw" style="background:var(--acc)"></i>At chosen temperature</span><span><i class="sw" style="background:var(--blue)"></i>Expected exposure</span><span><i class="sw" style="background:#6b4fa0"></i>First gene response</span></div></div>
+  <div class="fig" id="fig1" style="flex:none"></div>
+  <div class="fig" id="fig2" style="padding-top:0"></div>
+  <div class="note" id="fnote"></div>
+</section>
+<aside class="side" aria-label="Result">
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+  <div class="card"><h2>3 · Check the numbers</h2>
+    <div class="kpi"><div><b id="k1"></b><span>Harmful level now (mg/L)</span></div><div><b id="k2"></b><span>Safe level, ÷10 (mg/L)</span></div>
+    <div><b id="k3"></b><span>Expected exposure (mg/L)</span></div><div><b id="k4"></b><span>More toxic than at 20 °C</span></div></div></div>
+  <div class="card"><h2>4 · Seasonal chemical ranking</h2>
+    <table id="rank"></table>
+    <p class="small">Click a chemical to select it. Risk = expected exposure ÷ safe level for the chosen species.</p></div>
+</aside>
+
+</main>
+<script>
+{
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+function seg(id,labels,get,set){const el=$(id);el.innerHTML=labels.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);update();});
+  return ()=>{for(const b of el.children)b.setAttribute('aria-pressed',+b.dataset.i===get());};}
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||12}" fill="${o.c||'var(--mute)'}" font-weight="${o.w||500}" text-anchor="${o.a||'start'}" ${o.extra||''}>${esc(t)}</text>`;
+const L=(x1,y1,x2,y2,c,w=1,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const P=(pts,c,w=2,d='',f='none')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('')}${f!=='none'?'Z':''}" fill="${f}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''} stroke-linejoin="round"/>`;
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${f}" ${o}/>`;
+const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const CH=[{n:'Dispersant A (example)',lc:25,k:0.040},{n:'Dispersant B (example)',lc:8,k:0.070},{n:'Biocide A (example)',lc:1.2,k:0.050},{n:'Biocide B (example)',lc:0.4,k:0.090}];
+const SP=[{n:'Microalgae',m:0.8},{n:'Copepod',m:0.5},{n:'Mysid',m:0.4},{n:'Fish larvae',m:1.0}];
+const SEAS=[['Winter',20],['Spring–autumn',27],['Summer',34],['Future +2 °C',36]];const SH=['Winter','Mid','Summer','Future'];
+const st={c:0,s:2,T:34,e:Math.pow(10,-0.52)};
+$('chem').innerHTML=CH.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
+const uSp=seg('sp',SP.map(s=>s.n),()=>st.s,i=>st.s=i);
+const uSe=seg('seas',SEAS.map(s=>s[0]),()=>SEAS.findIndex(s=>s[1]===st.T),i=>{st.T=SEAS[i][1];$('temp').value=st.T;});
+const lc50=(c,s,T)=>CH[c].lc*SP[s].m*Math.exp(-CH[c].k*(T-20));
+const resp=(x,l)=>100/(1+Math.pow(l/x,3));
+const fmt=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v>=0.01?v.toFixed(3):v.toExponential(1);
+const LV=[{t:'Low risk',c:'#2fa66a'},{t:'Moderate risk',c:'#f29f05'},{t:'High risk',c:'#d64545'}];
+const lvl=rq=>rq<0.5?0:rq<=1?1:2;
+function chart1(){
+  const W=760,H=300,x0=60,x1=W-20,y0=H-40,y1=20,lo=-3,hi=3;
+  const X=v=>x0+(Math.log10(v)-lo)/(hi-lo)*(x1-x0),Y=p=>y0-p/100*(y0-y1);
+  const l20=lc50(st.c,st.s,20),lT=lc50(st.c,st.s,st.T),gene=lT/30;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dose-response curves">`;
+  for(let d=lo;d<=hi;d++){s+=L(X(10**d),y1,X(10**d),y0,'var(--line)');s+=T(X(10**d),y0+18,(10**d>=1?10**d:10**d).toString(),{a:'middle'});}
+  for(const p of [0,50,100]){s+=L(x0,Y(p),x1,Y(p),'var(--line)');s+=T(x0-8,Y(p)+4,p+'%',{a:'end'});}
+  s+=T((x0+x1)/2,H-4,'Concentration in seawater (mg/L, log scale)',{a:'middle',w:600});
+  s+=T(14,(y0+y1)/2,'Animals affected',{a:'middle',w:600,extra:`transform="rotate(-90 14 ${(y0+y1)/2})"`});
+  const pts=l=>{const a=[];for(let i=0;i<=120;i++){const v=10**(lo+i*(hi-lo)/120);a.push([X(v),Y(resp(v,l))]);}return a;};
+  s+=P(pts(l20),'#94a3b8',2.5,'6 5');s+=P(pts(lT),'var(--acc)',3);
+  s+=L(X(st.e),y1,X(st.e),y0,'var(--blue)',2.5);s+=T(X(st.e)+6,y1+12,'Exposure',{c:'var(--blue)',w:700});
+  s+=L(X(gene),y1+20,X(gene),y0,'#6b4fa0',2,'3 4');s+=T(X(gene)-6,y1+32,'Gene response',{c:'#6b4fa0',w:700,a:'end'});
+  s+=C(X(lT),Y(50),5,'var(--acc)');s+=T(X(lT)+8,Y(50)-8,'50% affected at '+fmt(lT)+' mg/L',{c:'var(--ink)',w:700});
+  return s+'</svg>';}
+function chart2(){
+  const W=760,H=180,x0=60,x1=W-20,y0=H-36,y1=30;
+  const vals=[];for(let T=18;T<=36;T+=0.5)vals.push([T,lc50(st.c,st.s,T)]);
+  const mx=Math.max(...vals.map(v=>v[1]));const X=t=>x0+(t-18)/18*(x1-x0),Y=v=>y0-v/mx*(y0-y1);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Harmful level against temperature">`;
+  s+=R(X(32),y1,X(36)-X(32),y0-y1,'rgba(176,96,42,.12)');s+=T(X(34),y1+12,'Gulf summer',{a:'middle',c:'#b0602a',w:700});
+  s+=L(x0,y0,x1,y0,'var(--line)');for(const t of [18,22,26,30,34]){s+=T(X(t),y0+16,t+' °C',{a:'middle'});}
+  s+=P(vals.map(v=>[X(v[0]),Y(v[1])]),'var(--acc)',3);
+  s+=C(X(20),Y(lc50(st.c,st.s,20)),5,'#94a3b8');s+=C(X(st.T),Y(lc50(st.c,st.s,st.T)),6,'var(--acc)','stroke="#fff" stroke-width="2"');
+  s+=T(x0,14,'Harmful level falls as water warms',{c:'var(--ink)',w:700});
+  return s+'</svg>';}
+function update(){
+  st.c=+$('chem').value;st.T=+$('temp').value;st.e=Math.pow(10,+$('exp').value);
+  uSp();uSe();$('tempV').textContent=st.T+' °C';$('expV').textContent=fmt(st.e)+' mg/L';
+  const lT=lc50(st.c,st.s,st.T),safe=lT/10,rq=st.e/safe,L_=LV[lvl(rq)],fac=lc50(st.c,st.s,20)/lT;
+  $('derived').innerHTML=`<b>${SP[st.s].n}</b> exposed to <b>${CH[st.c].n}</b> at <b>${st.T} °C</b>. Safe level = harmful level ÷ 10.`;
+  $('fig1').innerHTML=chart1();$('fig2').innerHTML=chart2();
+  const v=$('verdict');v.style.background=L_.c;
+  v.innerHTML=`<small>Risk at ${st.T} °C for ${SP[st.s].n.toLowerCase()}</small><strong>${L_.t}</strong><span>Exposure is ${(rq*100).toFixed(0)}% of the safe level</span>`;
+  $('k1').textContent=fmt(lT);$('k2').textContent=fmt(safe);$('k3').textContent=fmt(st.e);$('k4').textContent=fac.toFixed(1)+' ×';
+  $('fnote').textContent=`Gene response (Nanopore / RT-qPCR) is shown about 30 times below the harmful level: stress is visible long before animals die.`;
+  let t='<tr><th>Chemical</th>'+SH.map(s=>`<th>${s}</th>`).join('')+'</tr>';
+  CH.forEach((c,i)=>{t+=`<tr data-c="${i}" style="cursor:pointer;${i===st.c?'font-weight:700':''}"><td>${c.n.replace(' (example)','').replace('Dispersant','Disp.')}</td>`+SEAS.map(s=>{const r=st.e/(lc50(i,st.s,s[1])/10);const l=LV[lvl(r)];return `<td><span class="chip" style="background:${l.c};min-width:0;padding:2px 7px;font-size:11px">${l.t.split(' ')[0]}</span></td>`;}).join('')+'</tr>';});
+  $('rank').innerHTML=t;}
+$('rank').addEventListener('click',e=>{const r=e.target.closest('tr[data-c]');if(!r)return;$('chem').value=r.dataset.c;update();});
+for(const id of ['chem','temp','exp'])$(id).addEventListener('input',update);
+update();
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coral bleaching early warning</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f8,#0b1622);--panel:light-dark(#ffffff,#122233);--ink:light-dark(#0e2841,#e6eef5);--mute:light-dark(#5b6b7b,#93a7b8);--line:light-dark(#dce6ec,#21384d);--soft:light-dark(#eef3f6,#0f1d2c);--teal:#087f84;--blue:#2463a8;--ok:#2fa66a;--warn:#f29f05;--bad:#d64545;--acc:#087f84}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:14px max(3vw,16px);background:#0e2841;color:#fff;border-bottom:4px solid var(--acc)}
+.top h1{margin:0;font-size:22px;font-weight:700}
+.top p{margin:0;color:#7fd3dc;font-size:14px}
+.top a{color:#cfe3ec;font-size:13px;text-decoration:none;font-weight:600}
+.top a:hover{text-decoration:underline}
+.demo{font-size:13px;color:#f2c94c;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,330px);gap:16px;padding:16px max(3vw,16px);max-width:1560px;margin:0 auto}
+@media(max-width:1150px){.wrap{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.side{grid-column:1/-1}}
+@media(max-width:720px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--acc)}
+label,.lab{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.card>label:first-of-type,.card>.lab:first-of-type{margin-top:0}
+select,input[type=range]{width:100%}
+select{font:16px Inter,"Segoe UI",sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+input[type=range]{accent-color:var(--acc);height:32px}
+.val{float:right;font-weight:700;color:var(--blue)}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:10px}
+.seg.c3{grid-template-columns:repeat(3,1fr)}
+.seg button{font:600 14px Inter,"Segoe UI",sans-serif;border:0;border-radius:7px;padding:9px 4px;min-height:40px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #17a9c6;outline-offset:2px}
+.derived{margin-top:14px;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px;color:var(--mute)}
+.derived b{color:var(--ink)}
+.figcard{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.fighead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.fighead h2{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);align-items:center}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.fig{padding:10px 12px;flex:1}
+.fig svg{width:100%;height:auto;display:block}
+.fig svg text{font-family:Inter,"Segoe UI",sans-serif}
+.note{padding:10px 16px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+.side{display:flex;flex-direction:column;gap:16px}
+.verdict{border-radius:12px;padding:18px;color:#fff;background:var(--ok)}
+.verdict small{display:block;font-size:13px;font-weight:600;opacity:.92}
+.verdict strong{display:block;font-size:30px;line-height:1.1;margin:4px 0}
+.verdict span{font-size:14px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:700;text-align:center;padding:4px}
+th:first-child,td:first-child{text-align:left}
+td{padding:5px 4px;border-top:1px solid var(--line);text-align:center}
+.chip{display:inline-block;min-width:58px;padding:3px 8px;border-radius:99px;color:#fff;font-size:12px;font-weight:700}
+.small{font-size:13px;color:var(--mute);margin:10px 0 0}
+ul.tight{margin:6px 0 0;padding-left:18px;font-size:14px}
+ul.tight li{margin:3px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Coral bleaching early warning</h1><p>Coral reef monitoring · Phase VIII, Study 4</p></div>
+  <div style="text-align:right"><div class="demo">Illustrative demonstration with example values, not a validated model</div><a href="../index.html">&larr; All Phase VIII tools</a></div>
+</header>
+<main class="wrap">
+
+<section class="card" aria-label="Reef and summer">
+  <h2>1 · Choose a reef and a summer</h2>
+  <div class="lab">Reef site (examples)</div><div class="seg c3" id="site"></div>
+  <div class="lab">Type of summer</div><div class="seg c3" id="sum"></div>
+  <label for="warm">Future warming <span class="val" id="warmV"></span></label><input id="warm" type="range" min="0" max="2" step="0.1" value="0">
+  <label for="today">Forecast made on <span class="val" id="todayV"></span></label><input id="today" type="range" min="152" max="290" step="1" value="200">
+  <div class="derived" id="derived"></div>
+</section>
+<section class="card figcard" aria-label="Heat stress charts">
+  <div class="fighead"><h2>2 · Heat stress through the summer</h2>
+    <div class="legend"><span><i class="sw" style="background:var(--acc)"></i>Measured</span><span><i class="sw" style="background:rgba(8,127,132,.3)"></i>Forecast range</span><span><i class="sw" style="background:#d64545"></i>Bleaching threshold</span></div></div>
+  <div class="fig" id="fig1"></div>
+  <div class="fig" id="fig2" style="padding-top:0"></div>
+  <div class="note">Heat stress is measured in degree heating weeks (DHW), as NOAA Coral Reef Watch does: bleaching becomes likely near 4 and severe near 8. Synthetic temperatures for demonstration.</div>
+</section>
+<aside class="side" aria-label="Result">
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+  <div class="card"><h2>3 · Early warning</h2>
+    <div class="kpi"><div><b id="k1"></b><span>Heat stress now (DHW)</span></div><div><b id="k2"></b><span>Forecast peak (DHW)</span></div>
+    <div><b id="k3"></b><span>Bleaching likely from</span></div><div><b id="k4"></b><span>Warning time</span></div></div></div>
+  <div class="card"><h2>4 · Suggested response</h2><ul class="tight" id="todo"></ul>
+    <p class="small" id="pam"></p></div>
+</aside>
+
+</main>
+<script>
+{
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+function seg(id,labels,get,set){const el=$(id);el.innerHTML=labels.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);update();});
+  return ()=>{for(const b of el.children)b.setAttribute('aria-pressed',+b.dataset.i===get());};}
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||12}" fill="${o.c||'var(--mute)'}" font-weight="${o.w||500}" text-anchor="${o.a||'start'}" ${o.extra||''}>${esc(t)}</text>`;
+const L=(x1,y1,x2,y2,c,w=1,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const P=(pts,c,w=2,d='',f='none')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('')}${f!=='none'?'Z':''}" fill="${f}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''} stroke-linejoin="round"/>`;
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${f}" ${o}/>`;
+const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const SITES=[{n:'Offshore island',o:0},{n:'Nearshore reef',o:0.4},{n:'Northern reef',o:-0.6}];
+const SUM=[{n:'Mild',a:0},{n:'Typical',a:0.9},{n:'Heatwave',a:1.9}];
+const st={site:0,sum:1};
+const u=[seg('site',SITES.map(s=>s.n),()=>st.site,i=>st.site=i),seg('sum',SUM.map(s=>s.n),()=>st.sum,i=>st.sum=i)];
+const LVL=[{t:'No stress',c:'#2fa66a'},{t:'Watch',c:'#c9a227'},{t:'Warning',c:'#f29f05'},{t:'Alert level 1',c:'#d64545'},{t:'Alert level 2',c:'#8b1e1e'}];
+const dstr=d=>{const dt=new Date(2026,0,d);return dt.getDate()+' '+MON[dt.getMonth()];};
+function series(){
+  const off=SITES[st.site].o,a=SUM[st.sum].a,w=+$('warm').value;const mmm=33.0+off;const sst=[],hs=[],dhw=[];
+  for(let d=1;d<=365;d++){const clim=26.5+7*Math.cos(2*Math.PI*(d-225)/365)+off;const bump=a*Math.exp(-Math.pow((d-222)/32,2));
+    const noise=0.25*Math.sin(d*0.9)+0.15*Math.sin(d*0.37+1);sst.push(clim+bump+w+noise);}
+  for(let d=0;d<365;d++){const h=sst[d]-mmm;hs.push(h);let s=0;for(let k=Math.max(0,d-83);k<=d;k++)if(hs[k]>=1)s+=hs[k];dhw.push(s/7);}
+  return {sst,hs,dhw,mmm};}
+const level=(h,d)=>h<=0?0:h<1?1:d<4?2:d<8?3:4;
+function update(){
+  u.forEach(f=>f());const today=+$('today').value;const S=series();
+  $('warmV').textContent='+'+(+$('warm').value).toFixed(1)+' °C';$('todayV').textContent=dstr(today);
+  $('derived').innerHTML=`Normal hottest-month temperature <b>${S.mmm.toFixed(1)} °C</b>; corals are stressed above <b>${(S.mmm+1).toFixed(1)} °C</b>.`;
+  const d0=120,d1=320,W=760;
+  // chart 1: SST
+  {const H=230,x0=50,x1=W-16,y0=H-30,y1=14,lo=27,hi=37;const X=d=>x0+(d-d0)/(d1-d0)*(x1-x0),Y=v=>y0-(v-lo)/(hi-lo)*(y0-y1);
+   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sea temperature">`;
+   for(const v of [28,30,32,34,36]){s+=L(x0,Y(v),x1,Y(v),'var(--line)');s+=T(x0-6,Y(v)+4,v+'°',{a:'end'});}
+   for(let m=4;m<=10;m++){const d=Math.round(new Date(2026,m,1)/864e5-new Date(2025,11,31)/864e5);s+=T(X(d),y0+18,MON[m],{a:'middle'});s+=L(X(d),y0,X(d),y0+4,'var(--mute)');}
+   s+=L(x0,Y(S.mmm+1),x1,Y(S.mmm+1),'#d64545',1.8,'7 5');s+=T(x1-4,Y(S.mmm+1)-6,'Bleaching threshold',{a:'end',c:'#d64545',w:700});
+   const band=[],up=[],dn=[];for(let d=today;d<=d1;d++){const e=Math.min(1.2,0.1+0.02*(d-today));up.push([X(d),Y(S.sst[d-1]+e)]);dn.push([X(d),Y(S.sst[d-1]-e)]);}
+   s+=P([...up,...dn.reverse()],'none',0,'','rgba(8,127,132,.22)');
+   const obs=[],fc=[];for(let d=d0;d<=d1;d++){(d<=today?obs:fc).push([X(d),Y(S.sst[d-1])]);}fc.unshift(obs[obs.length-1]);
+   s+=P(obs,'var(--acc)',2.6);s+=P(fc,'var(--acc)',2,'5 5');
+   s+=L(X(today),y1,X(today),y0,'var(--ink)',1.5);s+=T(X(today)+5,y1+10,'Today',{c:'var(--ink)',w:700});
+   s+=T(x0,y1+2,'Sea temperature (°C)',{c:'var(--ink)',w:700});$('fig1').innerHTML=s+'</svg>';}
+  // chart 2: DHW + alert strip
+  {const H=200,x0=50,x1=W-16,y0=H-50,y1=14,mx=Math.max(12,Math.ceil(Math.max(...S.dhw)+1));const X=d=>x0+(d-d0)/(d1-d0)*(x1-x0),Y=v=>y0-v/mx*(y0-y1);
+   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Degree heating weeks">`;
+   for(const [v,t,c] of [[4,'Bleaching likely','#d64545'],[8,'Severe bleaching','#8b1e1e']]){s+=L(x0,Y(v),x1,Y(v),c,1.5,'6 5');s+=T(x0+4,Y(v)-5,t,{c,w:700,s:11});}
+   s+=L(x0,y0,x1,y0,'var(--line)');for(const v of [0,4,8])s+=T(x0-6,Y(v)+4,v,{a:'end'});
+   const obs=[],fc=[];for(let d=d0;d<=d1;d++){(d<=today?obs:fc).push([X(d),Y(S.dhw[d-1])]);}fc.unshift(obs[obs.length-1]);
+   s+=P([[X(d0),y0],...obs,[obs[obs.length-1][0],y0]],'none',0,'','rgba(8,127,132,.16)');s+=P(obs,'var(--acc)',2.6);s+=P(fc,'var(--acc)',2,'5 5');
+   s+=L(X(today),y1,X(today),y0,'var(--ink)',1.5);
+   for(let d=d0;d<d1;d++){s+=R(X(d),y0+12,X(d+1)-X(d)+0.6,14,LVL[level(S.hs[d-1],S.dhw[d-1])].c);}
+   s+=T(x0,y0+42,'Daily alert level',{w:700,s:11});s+=T(x0,y1+2,'Degree heating weeks',{c:'var(--ink)',w:700});
+   $('fig2').innerHTML=s+'</svg>';}
+  const now=level(S.hs[today-1],S.dhw[today-1]);const peak=Math.max(...S.dhw.slice(today-1,d1));
+  let a1=-1;for(let d=1;d<=d1;d++){if(S.dhw[d-1]>=4&&S.hs[d-1]>=1){a1=d;break;}}
+  const v=$('verdict');v.style.background=LVL[now].c;
+  v.innerHTML=`<small>${SITES[st.site].n} · ${dstr(today)}</small><strong>${LVL[now].t}</strong><span>${peak>=4?'Bleaching expected this summer':'No bleaching expected this summer'}</span>`;
+  $('k1').textContent=S.dhw[today-1].toFixed(1);$('k2').textContent=peak.toFixed(1);
+  $('k3').textContent=a1<0?'Not expected':dstr(a1);$('k4').textContent=a1<0?'–':(a1>today?(a1-today)+' days':'Already reached');
+  const todo=peak>=8?['Start weekly reef surveys and photo-quadrats','Deploy underwater PAM checks on tagged colonies','Avoid dredging and non-essential discharges near reefs','Brief EPD and prepare a bleaching report']:
+    peak>=4?['Increase survey frequency at affected reefs','Check coral health with underwater PAM','Review planned discharges near reefs']:
+    ['Keep the normal monitoring schedule','Watch the forecast weekly'];
+  $('todo').innerHTML=todo.map(t=>`<li>${t}</li>`).join('');
+  const fv=Math.max(0.2,0.65-0.035*S.dhw[today-1]);$('pam').textContent=`Coral photosynthesis today (PAM, Fv/Fm): about ${fv.toFixed(2)} (healthy ≈ 0.65). Illustrative.`;}
+for(const id of ['warm','today'])$(id).addEventListener('input',update);
+update();
+
+}
+</script>
+</body>
+</html>

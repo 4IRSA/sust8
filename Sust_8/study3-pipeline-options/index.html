@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline decommissioning comparer</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f8,#0b1622);--panel:light-dark(#ffffff,#122233);--ink:light-dark(#0e2841,#e6eef5);--mute:light-dark(#5b6b7b,#93a7b8);--line:light-dark(#dce6ec,#21384d);--soft:light-dark(#eef3f6,#0f1d2c);--teal:#087f84;--blue:#2463a8;--ok:#2fa66a;--warn:#f29f05;--bad:#d64545;--acc:#5b6b7b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:14px max(3vw,16px);background:#0e2841;color:#fff;border-bottom:4px solid var(--acc)}
+.top h1{margin:0;font-size:22px;font-weight:700}
+.top p{margin:0;color:#7fd3dc;font-size:14px}
+.top a{color:#cfe3ec;font-size:13px;text-decoration:none;font-weight:600}
+.top a:hover{text-decoration:underline}
+.demo{font-size:13px;color:#f2c94c;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,330px);gap:16px;padding:16px max(3vw,16px);max-width:1560px;margin:0 auto}
+@media(max-width:1150px){.wrap{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.side{grid-column:1/-1}}
+@media(max-width:720px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--acc)}
+label,.lab{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.card>label:first-of-type,.card>.lab:first-of-type{margin-top:0}
+select,input[type=range]{width:100%}
+select{font:16px Inter,"Segoe UI",sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+input[type=range]{accent-color:var(--acc);height:32px}
+.val{float:right;font-weight:700;color:var(--blue)}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:10px}
+.seg.c3{grid-template-columns:repeat(3,1fr)}
+.seg button{font:600 14px Inter,"Segoe UI",sans-serif;border:0;border-radius:7px;padding:9px 4px;min-height:40px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #17a9c6;outline-offset:2px}
+.derived{margin-top:14px;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px;color:var(--mute)}
+.derived b{color:var(--ink)}
+.figcard{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.fighead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.fighead h2{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);align-items:center}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.fig{padding:10px 12px;flex:1}
+.fig svg{width:100%;height:auto;display:block}
+.fig svg text{font-family:Inter,"Segoe UI",sans-serif}
+.note{padding:10px 16px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+.side{display:flex;flex-direction:column;gap:16px}
+.verdict{border-radius:12px;padding:18px;color:#fff;background:var(--ok)}
+.verdict small{display:block;font-size:13px;font-weight:600;opacity:.92}
+.verdict strong{display:block;font-size:30px;line-height:1.1;margin:4px 0}
+.verdict span{font-size:14px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:700;text-align:center;padding:4px}
+th:first-child,td:first-child{text-align:left}
+td{padding:5px 4px;border-top:1px solid var(--line);text-align:center}
+.chip{display:inline-block;min-width:58px;padding:3px 8px;border-radius:99px;color:#fff;font-size:12px;font-weight:700}
+.small{font-size:13px;color:var(--mute);margin:10px 0 0}
+ul.tight{margin:6px 0 0;padding-left:18px;font-size:14px}
+ul.tight li{margin:3px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Pipeline decommissioning comparer</h1><p>Old subsea pipelines · Phase VIII, Study 3</p></div>
+  <div style="text-align:right"><div class="demo">Illustrative demonstration with example values, not a validated model</div><a href="../index.html">&larr; All Phase VIII tools</a></div>
+</header>
+<main class="wrap">
+
+<section class="card" aria-label="Pipeline description">
+  <h2>1 · Describe the pipeline</h2>
+  <label for="len">Length <span class="val" id="lenV"></span></label><input id="len" type="range" min="1" max="50" value="12">
+  <label for="age">Age <span class="val" id="ageV"></span></label><input id="age" type="range" min="10" max="60" value="35">
+  <label for="dep">Water depth <span class="val" id="depV"></span></label><input id="dep" type="range" min="5" max="60" value="20">
+  <div class="lab">On the seabed</div><div class="seg c3" id="bur"></div>
+  <div class="lab">Marine life on the pipe</div><div class="seg c3" id="hab"></div>
+  <div class="lab">Residues inside</div><div class="seg c3" id="res"></div>
+  <div class="lab">Fishing nearby</div><div class="seg" id="fish"></div>
+  <h2 style="margin-top:18px">2 · Set the priorities</h2>
+  <div id="weights"></div>
+</section>
+<section class="card figcard" aria-label="Option comparison">
+  <div class="fighead"><h2>3 · Compare the three options</h2>
+    <div class="legend"><span><i class="sw" style="background:#0e2841"></i>Full removal</span><span><i class="sw" style="background:#5b8db8"></i>Partial removal</span><span><i class="sw" style="background:#087f84"></i>Leave in place</span></div></div>
+  <div class="fig" id="scene" style="flex:none"></div>
+  <div class="seg c3" id="view" style="margin:0 12px" role="group" aria-label="Option to show"></div>
+  <div class="fig" id="bars" style="flex:none"></div>
+  <div class="note">Scores from 0 to 10, higher is better for each criterion. Illustrative only: a real comparative assessment uses measured evidence and stakeholder input (IOGP Report 678, 2024).</div>
+</section>
+<aside class="side" aria-label="Result">
+  <div class="verdict" id="verdict" aria-live="polite" style="background:#0e2841"></div>
+  <div class="card"><h2>4 · Weighted totals</h2><div id="tot"></div><p class="small" id="close"></p></div>
+  <div class="card"><h2>5 · Release if left in place</h2><div id="rel"></div><p class="small">Cumulative metals released over the next 100 years as coatings and anodes break down. Concept curve, not a measurement.</p></div>
+</aside>
+
+</main>
+<script>
+{
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+function seg(id,labels,get,set){const el=$(id);el.innerHTML=labels.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);update();});
+  return ()=>{for(const b of el.children)b.setAttribute('aria-pressed',+b.dataset.i===get());};}
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||12}" fill="${o.c||'var(--mute)'}" font-weight="${o.w||500}" text-anchor="${o.a||'start'}" ${o.extra||''}>${esc(t)}</text>`;
+const L=(x1,y1,x2,y2,c,w=1,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const P=(pts,c,w=2,d='',f='none')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('')}${f!=='none'?'Z':''}" fill="${f}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''} stroke-linejoin="round"/>`;
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${f}" ${o}/>`;
+const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const st={bur:1,hab:1,res:0,fish:0,view:2,w:[3,3,2,2,2]};
+const CR=['Environment','Safety','Technical','Society','Cost'];
+const OP=['Full removal','Partial removal','Leave in place'],OC=['#0e2841','#5b8db8','#087f84'];
+const u=[seg('bur',['Buried','Partly','Exposed'],()=>st.bur,i=>st.bur=i),seg('hab',['Low','Medium','High'],()=>st.hab,i=>st.hab=i),
+ seg('res',['Cleaned','Some','NORM found'],()=>st.res,i=>st.res=i),seg('fish',['Low','High'],()=>st.fish,i=>st.fish=i),
+ seg('view',OP,()=>st.view,i=>st.view=i)];
+$('weights').innerHTML=CR.map((c,i)=>`<label for="w${i}">${c} <span class="val" id="w${i}V"></span></label><input id="w${i}" type="range" min="0" max="5" step="1" value="${st.w[i]}">`).join('');
+const cl=v=>Math.max(0,Math.min(10,v));
+function scores(){
+  const Ln=+$('len').value,A=+$('age').value,D=+$('dep').value,b=st.bur,h=st.hab,r=st.res,f=st.fish;
+  const full=[6+[0,1,2][r]-[0,1.5,3][h]-[2,1,0][b], 7-D/20-Ln/30-(r===2?1:0), 8-[3,1.5,0][b]-Ln/20-A/30, 6+(f?3:1), 9-Ln/6-[2,1,0][b]];
+  const leave=[6+[0,1.5,3][h]-[0,1.5,3.5][r]-A/30-[0,.5,1][b], 9, 8, 7-(f?4:1)-(b===2?1:0), 9];
+  const part=full.map((v,i)=>(v+leave[i])/2+[0.5,0,-0.5,f?0.5:0,0][i]);
+  return [full,part,leave].map(a=>a.map(cl));}
+function scene(){
+  const W=760,H=190,b=st.bur,h=st.hab,o=st.view;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Seabed cross-section of the chosen option">`;
+  s+=R(0,0,W,H,'#d7eef3');s+=R(0,130,W,60,'#b39b78');
+  const py=[134,122,110][b];
+  const segs=o===0?[]:o===1?[[40,250],[470,720]]:[[40,720]];
+  for(const [a,z] of segs){s+=R(a,py,z-a,18,'#6b7a88','rx="9"');
+    const n=[2,6,11][h];for(let i=0;i<n;i++){const x=a+20+i*(z-a-40)/Math.max(1,n-1);if(x>z-10)break;s+=C(x,py-8,7+(i%3)*2,['#e06c4f','#f29f05','#2fa66a'][i%3]);}}
+  if(o!==2){const gx=o===0?[60,700]:[270,450];s+=R(gx[0],py+14,gx[1]-gx[0],6,'#8c7558');for(let i=0;i<9;i++)s+=C(gx[0]+i*(gx[1]-gx[0])/8,py-14-(i%3)*10,10+(i%2)*6,'rgba(160,140,110,.45)');
+    s+=T((gx[0]+gx[1])/2,40,'Seabed disturbed and habitat lost here',{a:'middle',c:'#0e2841',w:700,s:14});}
+  if(o!==0){for(const x of [150,360,600]){if(o===1&&x===360)continue;s+=L(x,py+18,x-6,py+46,'#d64545',2.5);s+=P([[x-12,py+40],[x-6,py+50],[x,py+40]],'#d64545',2.5);}
+    s+=T(W-20,180,'Slow release of metals and residues',{a:'end',c:'#fff',w:700,s:13});}
+  s+=T(20,24,OP[o],{c:'#0e2841',w:800,s:16});
+  return s+'</svg>';}
+function bars(S){
+  const W=760,H=250,x0=110,x1=W-20,rowH=46;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores by criterion">`;
+  CR.forEach((c,i)=>{const y=10+i*rowH;s+=T(0,y+24,c,{c:'var(--ink)',w:700,s:13});
+    for(let k=0;k<3;k++){const v=S[k][i];s+=R(x0,y+k*13,(x1-x0)*v/10,11,OC[k],'rx="3"');s+=T(x0+(x1-x0)*v/10+6,y+k*13+10,v.toFixed(1),{s:11});}});
+  return s+'</svg>';}
+function rel(){
+  const Ln=+$('len').value,A=+$('age').value,W=330,H=150,x0=34,x1=W-10,y0=H-24,y1=10;
+  const k=1+[0,.6,1.4][st.res];const cum=[];let c=0;for(let t=0;t<=100;t+=2){c+=2*Ln*0.8*k*(1-Math.exp(-(A+t)/40));cum.push([t,c]);}
+  const mx=cum[cum.length-1][1];const X=t=>x0+t/100*(x1-x0),Y=v=>y0-v/mx*(y0-y1);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative release">`;s+=L(x0,y0,x1,y0,'var(--line)');s+=L(x0,y1,x0,y0,'var(--line)');
+  for(const t of [0,50,100])s+=T(X(t),y0+16,t+' yr',{a:'middle',s:11});
+  s+=P([[X(0),y0],...cum.map(p=>[X(p[0]),Y(p[1])]),[X(100),y0]],'none',0,'','rgba(8,127,132,.18)');s+=P(cum.map(p=>[X(p[0]),Y(p[1])]),'#087f84',2.5);
+  s+=T(x0+6,y1+10,'≈ '+Math.round(mx/100)*100+' kg (example)',{c:'var(--ink)',w:700,s:12});return s+'</svg>';}
+function update(){
+  u.forEach(f=>f());st.w=CR.map((c,i)=>+$('w'+i).value);CR.forEach((c,i)=>$('w'+i+'V').textContent=st.w[i]);
+  $('lenV').textContent=$('len').value+' km';$('ageV').textContent=$('age').value+' years';$('depV').textContent=$('dep').value+' m';
+  const S=scores(),sw=st.w.reduce((a,b)=>a+b,0)||1;const tot=S.map(a=>a.reduce((acc,v,i)=>acc+v*st.w[i],0)/sw);
+  const order=[0,1,2].sort((a,b)=>tot[b]-tot[a]);const gap=tot[order[0]]-tot[order[1]];
+  $('scene').innerHTML=scene();$('bars').innerHTML=bars(S);$('rel').innerHTML=rel();
+  $('verdict').innerHTML=`<small>Leads under these priorities</small><strong>${OP[order[0]]}</strong><span>Weighted score ${tot[order[0]].toFixed(1)} of 10 · ${gap<0.5?'a close call':'a clear lead of '+gap.toFixed(1)}</span>`;
+  $('tot').innerHTML=OP.map((o,k)=>`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="width:118px;font-size:14px;font-weight:600">${o}</span><span style="flex:1;background:var(--soft);border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;width:${tot[k]*10}%;background:${OC[k]}"></span></span><b style="width:34px;text-align:right">${tot[k].toFixed(1)}</b></div>`).join('');
+  $('close').textContent=gap<0.5?'The top two options are within half a point: the decision depends on the evidence and the weights, so both should go forward to detailed study.':'Try moving the priority sliders to see how sensitive the result is.';}
+for(const id of ['len','age','dep',0,1,2,3,4].map(v=>typeof v==='number'?'w'+v:v))$(id).addEventListener('input',update);
+update();
+
+}
+</script>
+</body>
+</html>
