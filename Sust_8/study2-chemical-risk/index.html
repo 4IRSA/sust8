@@ -83,7 +83,7 @@ ul.tight li{margin:3px 0}
 </section>
 <section class="card figcard" aria-label="Effect charts">
   <div class="fighead"><h2>2 · See how heat changes the effect</h2>
-    <div class="legend"><span><i class="sw" style="background:#94a3b8"></i>Standard test, 20 °C</span><span><i class="sw" style="background:var(--acc)"></i>At chosen temperature</span><span><i class="sw" style="background:var(--blue)"></i>Expected exposure</span><span><i class="sw" style="background:#6b4fa0"></i>First gene response</span></div></div>
+    <div class="legend"><span><i class="sw" style="background:#94a3b8"></i>Standard test, 20 °C</span><span><i class="sw" style="background:var(--acc)"></i>At chosen temperature</span><span><i class="sw" style="background:var(--blue)"></i>Expected exposure</span><span><i class="sw" style="background:#6b4fa0"></i>First biomarker response</span></div></div>
   <div class="fig" id="fig1" style="flex:none"></div>
   <div class="fig" id="fig2" style="padding-top:0"></div>
   <div class="note" id="fnote"></div>
@@ -116,7 +116,7 @@ const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 const CH=[{n:'Dispersant A (example)',lc:25,k:0.040},{n:'Dispersant B (example)',lc:8,k:0.070},{n:'Biocide A (example)',lc:1.2,k:0.050},{n:'Biocide B (example)',lc:0.4,k:0.090}];
-const SP=[{n:'Microalgae',m:0.8},{n:'Copepod',m:0.5},{n:'Mysid',m:0.4},{n:'Fish larvae',m:1.0}];
+const SP=[{n:'Microalgae',m:0.8},{n:'Copepod',m:0.5},{n:'Amphipod',m:0.45},{n:'Fish',m:1.2}];
 const SEAS=[['Winter',20],['Spring–autumn',27],['Summer',34],['Future +2 °C',36]];const SH=['Winter','Mid','Summer','Future'];
 const st={c:0,s:2,T:34,e:Math.pow(10,-0.52)};
 $('chem').innerHTML=CH.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
@@ -139,7 +139,7 @@ function chart1(){
   const pts=l=>{const a=[];for(let i=0;i<=120;i++){const v=10**(lo+i*(hi-lo)/120);a.push([X(v),Y(resp(v,l))]);}return a;};
   s+=P(pts(l20),'#94a3b8',2.5,'6 5');s+=P(pts(lT),'var(--acc)',3);
   s+=L(X(st.e),y1,X(st.e),y0,'var(--blue)',2.5);s+=T(X(st.e)+6,y1+12,'Exposure',{c:'var(--blue)',w:700});
-  s+=L(X(gene),y1+20,X(gene),y0,'#6b4fa0',2,'3 4');s+=T(X(gene)-6,y1+32,'Gene response',{c:'#6b4fa0',w:700,a:'end'});
+  s+=L(X(gene),y1+20,X(gene),y0,'#6b4fa0',2,'3 4');s+=T(X(gene)-6,y1+32,'Biomarker response',{c:'#6b4fa0',w:700,a:'end'});
   s+=C(X(lT),Y(50),5,'var(--acc)');s+=T(X(lT)+8,Y(50)-8,'50% affected at '+fmt(lT)+' mg/L',{c:'var(--ink)',w:700});
   return s+'</svg>';}
 function chart2(){
@@ -162,7 +162,7 @@ function update(){
   const v=$('verdict');v.style.background=L_.c;
   v.innerHTML=`<small>Risk at ${st.T} °C for ${SP[st.s].n.toLowerCase()}</small><strong>${L_.t}</strong><span>Exposure is ${(rq*100).toFixed(0)}% of the safe level</span>`;
   $('k1').textContent=fmt(lT);$('k2').textContent=fmt(safe);$('k3').textContent=fmt(st.e);$('k4').textContent=fac.toFixed(1)+' ×';
-  $('fnote').textContent=`Gene response (Nanopore / RT-qPCR) is shown about 30 times below the harmful level: stress is visible long before animals die.`;
+  $('fnote').textContent=`Biomarker response (microplate assays for oxidative stress, detoxification and nerve enzymes) is shown about 30 times below the harmful level: stress is visible long before animals die.`;
   let t='<tr><th>Chemical</th>'+SH.map(s=>`<th>${s}</th>`).join('')+'</tr>';
   CH.forEach((c,i)=>{t+=`<tr data-c="${i}" style="cursor:pointer;${i===st.c?'font-weight:700':''}"><td>${c.n.replace(' (example)','').replace('Dispersant','Disp.')}</td>`+SEAS.map(s=>{const r=st.e/(lc50(i,st.s,s[1])/10);const l=LV[lvl(r)];return `<td><span class="chip" style="background:${l.c};min-width:0;padding:2px 7px;font-size:11px">${l.t.split(' ')[0]}</span></td>`;}).join('')+'</tr>';});
   $('rank').innerHTML=t;}
