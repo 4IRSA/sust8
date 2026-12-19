@@ -154,12 +154,17 @@ function rel(){
 function update(){
   u.forEach(f=>f());st.w=CR.map((c,i)=>+$('w'+i).value);CR.forEach((c,i)=>$('w'+i+'V').textContent=st.w[i]);
   $('lenV').textContent=$('len').value+' km';$('ageV').textContent=$('age').value+' years';$('depV').textContent=$('dep').value+' m';
-  const S=scores(),sw=st.w.reduce((a,b)=>a+b,0)||1;const tot=S.map(a=>a.reduce((acc,v,i)=>acc+v*st.w[i],0)/sw);
+  const S=scores(),swRaw=st.w.reduce((a,b)=>a+b,0),sw=swRaw||1;const tot=S.map(a=>a.reduce((acc,v,i)=>acc+v*st.w[i],0)/sw);
   const order=[0,1,2].sort((a,b)=>tot[b]-tot[a]);const gap=tot[order[0]]-tot[order[1]];
   $('scene').innerHTML=scene();$('bars').innerHTML=bars(S);$('rel').innerHTML=rel();
-  $('verdict').innerHTML=`<small>Leads under these priorities</small><strong>${OP[order[0]]}</strong><span>Weighted score ${tot[order[0]].toFixed(1)} of 10 · ${gap<0.5?'a close call':'a clear lead of '+gap.toFixed(1)}</span>`;
+  const tie=gap<0.15;
+  $('verdict').innerHTML = swRaw===0
+    ? `<small>No priorities set</small><strong>No option can lead</strong><span>Give at least one criterion a weight above zero to compare the options.</span>`
+    : tie
+      ? `<small>Too close to separate</small><strong>${OP[order[0]]} and ${OP[order[1]]} are tied</strong><span>Both score ${tot[order[0]].toFixed(1)} of 10 under these priorities.</span>`
+      : `<small>Leads under these priorities</small><strong>${OP[order[0]]}</strong><span>Weighted score ${tot[order[0]].toFixed(1)} of 10 · ${gap<0.5?'a close call':'a clear lead of '+gap.toFixed(1)}</span>`;
   $('tot').innerHTML=OP.map((o,k)=>`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="width:118px;font-size:14px;font-weight:600">${o}</span><span style="flex:1;background:var(--soft);border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;width:${tot[k]*10}%;background:${OC[k]}"></span></span><b style="width:34px;text-align:right">${tot[k].toFixed(1)}</b></div>`).join('');
-  $('close').textContent=gap<0.5?'The top two options are within half a point: the decision depends on the evidence and the weights, so both should go forward to detailed study.':'Try moving the priority sliders to see how sensitive the result is.';}
+  $('close').textContent=swRaw===0?'Every criterion is weighted zero, so the comparison carries no information. Set the priorities that apply to this pipeline.':gap<0.5?'The top two options are within half a point: the decision depends on the evidence and the weights, so both should go forward to detailed study.':'Try moving the priority sliders to see how sensitive the result is.';}
 for(const id of ['len','age','dep',0,1,2,3,4].map(v=>typeof v==='number'?'w'+v:v))$(id).addEventListener('input',update);
 update();
 

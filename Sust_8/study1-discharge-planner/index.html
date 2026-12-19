@@ -219,7 +219,12 @@ function update(){
   const ms=MON.split("").map((m,i)=>model({...st,month:i}).status);
   $("months").innerHTML=ms.map((s,i)=>`<button type="button" data-m="${i}" aria-pressed="${i===st.month}" title="${MNAME[i]}: ${STAT[s].t}" style="background:${STAT[s].m}">${MON[i]}</button>`).join("");
   const good=ms.map((s,i)=>s===0?MNAME[i]:null).filter(Boolean);
-  $("best").textContent=good.length?`Best months for this plan: ${good.join(", ")}.`:"No month meets the criterion: reduce the rate, shorten the discharge or choose another site.";
+  const narrow=ms.map((s,i)=>s===1?MNAME[i]:null).filter(Boolean);
+  $("best").textContent = good.length
+    ? `Best months for this plan, with a comfortable margin: ${good.join(", ")}.` + (narrow.length?` Also within the criterion, but with a narrow margin: ${narrow.join(", ")}.`:"")
+    : narrow.length
+      ? `No month has a comfortable margin. These months stay within the criterion but close to it, so they need confirmation: ${narrow.join(", ")}.`
+      : "No month stays within the criterion: reduce the rate, shorten the discharge or choose another site.";
   $("mapnote").textContent=`Coral habitat ${Math.round(r.xr)} m down-current: ${r.rec<0.1?"below 10%":Math.round(r.rec*100)+"%"} of the criterion. Colours compare the predicted concentration with the permit criterion.`;
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)draw(performance.now());
 }

@@ -91,11 +91,11 @@ ul.tight li{margin:3px 0}
 <aside class="side" aria-label="Result">
   <div class="verdict" id="verdict" aria-live="polite"></div>
   <div class="card"><h2>3 · Check the numbers</h2>
-    <div class="kpi"><div><b id="k1"></b><span>Harmful level now (mg/L)</span></div><div><b id="k2"></b><span>Safe level, ÷10 (mg/L)</span></div>
+    <div class="kpi"><div><b id="k1"></b><span>Harmful level now (mg/L)</span></div><div><b id="k2"></b><span>Screening value, ÷10 (mg/L)</span></div>
     <div><b id="k3"></b><span>Expected exposure (mg/L)</span></div><div><b id="k4"></b><span>More toxic than at 20 °C</span></div></div></div>
   <div class="card"><h2>4 · Seasonal chemical ranking</h2>
     <table id="rank"></table>
-    <p class="small">Click a chemical to select it. Risk = expected exposure ÷ safe level for the chosen species.</p></div>
+    <p class="small">Click a chemical to select it. Risk = expected exposure ÷ screening value. In this demonstration the screening value is the harmful level divided by ten, an example assessment factor, not an established environmental threshold. The direction and size of the temperature effect differ by chemical and species and will be measured in Study 2.</p></div>
 </aside>
 
 </main>
@@ -115,7 +115,7 @@ const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" heig
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-const CH=[{n:'Dispersant A (example)',lc:25,k:0.040},{n:'Dispersant B (example)',lc:8,k:0.070},{n:'Biocide A (example)',lc:1.2,k:0.050},{n:'Biocide B (example)',lc:0.4,k:0.090}];
+const CH=[{n:'Dispersant A (example)',lc:25,k:0.040},{n:'Dispersant B (example)',lc:8,k:0.070},{n:'Biocide A (example)',lc:1.2,k:0.000},{n:'Biocide B (example)',lc:0.4,k:-0.025}];
 const SP=[{n:'Microalgae',m:0.8},{n:'Copepod',m:0.5},{n:'Amphipod',m:0.45},{n:'Fish',m:1.2}];
 const SEAS=[['Winter',20],['Spring–autumn',27],['Summer',34],['Future +2 °C',36]];const SH=['Winter','Mid','Summer','Future'];
 const st={c:0,s:2,T:34,e:Math.pow(10,-0.52)};
@@ -157,10 +157,10 @@ function update(){
   st.c=+$('chem').value;st.T=+$('temp').value;st.e=Math.pow(10,+$('exp').value);
   uSp();uSe();$('tempV').textContent=st.T+' °C';$('expV').textContent=fmt(st.e)+' mg/L';
   const lT=lc50(st.c,st.s,st.T),safe=lT/10,rq=st.e/safe,L_=LV[lvl(rq)],fac=lc50(st.c,st.s,20)/lT;
-  $('derived').innerHTML=`<b>${SP[st.s].n}</b> exposed to <b>${CH[st.c].n}</b> at <b>${st.T} °C</b>. Safe level = harmful level ÷ 10.`;
+  $('derived').innerHTML=`<b>${SP[st.s].n}</b> exposed to <b>${CH[st.c].n}</b> at <b>${st.T} °C</b>. Screening value = harmful level ÷ 10 (example assessment factor).`;
   $('fig1').innerHTML=chart1();$('fig2').innerHTML=chart2();
   const v=$('verdict');v.style.background=L_.c;
-  v.innerHTML=`<small>Risk at ${st.T} °C for ${SP[st.s].n.toLowerCase()}</small><strong>${L_.t}</strong><span>Exposure is ${(rq*100).toFixed(0)}% of the safe level</span>`;
+  v.innerHTML=`<small>Risk at ${st.T} °C for ${SP[st.s].n.toLowerCase()}</small><strong>${L_.t}</strong><span>Exposure is ${(rq*100).toFixed(0)}% of the screening value</span>`;
   $('k1').textContent=fmt(lT);$('k2').textContent=fmt(safe);$('k3').textContent=fmt(st.e);$('k4').textContent=fac.toFixed(1)+' ×';
   $('fnote').textContent=`Biomarker response (microplate assays for oxidative stress, detoxification and nerve enzymes) is shown about 30 times below the harmful level: stress is visible long before animals die.`;
   let t='<tr><th>Chemical</th>'+SH.map(s=>`<th>${s}</th>`).join('')+'</tr>';
