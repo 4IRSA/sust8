@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arabian Gulf Environmental Intelligence Platform</title><style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f8,#0b1622);--panel:light-dark(#fff,#122233);--ink:light-dark(#0e2841,#e6eef5);--mute:light-dark(#5b6b7b,#93a7b8);--line:light-dark(#dce6ec,#21384d)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+header{background:#0e2841;color:#fff;padding:40px max(4vw,18px) 34px}header small{color:#7fd3dc;font-weight:700;letter-spacing:.12em;font-size:13px}
+header h1{margin:6px 0 8px;font-size:clamp(26px,3.4vw,40px);line-height:1.15}header p{margin:0;color:#c9d8e0;max-width:70ch}
+html,body{height:100%}body{overflow:hidden}#fitwrap{transform-origin:top left;will-change:transform;min-height:100vh;display:flex;flex-direction:column}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;padding:30px max(4vw,18px);max-width:1900px;margin:0 auto;width:100%;flex:1;align-content:center}
+@media(min-width:1400px){main{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:18px;color:var(--ink);text-decoration:none;min-height:230px}
+.tile:hover{box-shadow:0 6px 20px rgba(14,40,65,.14)}.tile:focus-visible{outline:3px solid #17a9c6;outline-offset:2px}
+.k{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--c);text-transform:uppercase}.tile b{font-size:20px}.tile span:not(.k){color:var(--mute)}
+.tile em{margin-top:auto;font-style:normal;font-weight:700;color:var(--c)}
+footer{padding:0 max(4vw,18px) 26px;color:var(--mute);font-size:14px;max-width:1900px;margin:0 auto}
+</style></head><body>
+<div id="fitwrap">
+<header><small>KFUPM · ARCEMS · ARABIAN GULF SUSTAINING RESEARCH PROGRAM</small><h1>Arabian Gulf Environmental Intelligence Platform</h1>
+<p>Proposed interface for Phase VIII. One module for each study, feeding one decision-support capability for Saudi Aramco EPD. Every value shown in the modules is an example, not a result.</p></header>
+<main><a class="tile" href="study1-discharge-planner/index.html" style="--c:#2463a8"><span class="k">Study 1 · Discharge modelling</span><b>Marine discharge planner</b><span>Predict a discharge plume before it happens, and find the best months to discharge.</span><em>Open the tool &rarr;</em></a>
+<a class="tile" href="study2-chemical-risk/index.html" style="--c:#b0602a"><span class="k">Study 2 · Chemical safety</span><b>Gulf chemical risk explorer</b><span>See how Gulf summer heat changes the harm a chemical does to microalgae, copepods, amphipods and fish, and rank chemicals by season.</span><em>Open the tool &rarr;</em></a>
+<a class="tile" href="study3-pipeline-options/index.html" style="--c:#5b6b7b"><span class="k">Study 3 · Subsea pipelines</span><b>Pipeline decommissioning comparer</b><span>Compare full removal, partial removal and leaving in place for one pipeline.</span><em>Open the tool &rarr;</em></a>
+<a class="tile" href="study4-natural-baselines/index.html" style="--c:#6b4fa0"><span class="k">Study 4 · Natural baselines</span><b>Sediment contaminant baseline checker</b><span>Check toxic metals and PAHs at a station in any of the nine offshore field areas against its natural range, normalised for sediment type.</span><em>Open the tool &rarr;</em></a>
+<a class="tile" href="study5-eia-review/index.html" style="--c:#a23b72"><span class="k">Study 5 · EIA review</span><b>EIA review portal</b><span>Upload an EIA or a scope of work and get a cited deficiency register, a regulatory screening matrix, spatial habitat screening and a sampling design check.</span><em>Open the tool &rarr;</em></a></main>
+<footer>Illustrative proposed interface prepared for the Phase VIII proposal presentation. Research models and underlying datasets require validation. These modules are not validated models and not compliance determinations.<br>The modules run offline: keep this folder on the presentation laptop in case the network restricts access.</footer>
+</div>
+<script>
+{
+
+const FW=document.getElementById('fitwrap');
+let fitPending=false;
+function fitScreen(){
+  if(!FW)return;
+  const vw=window.innerWidth, avail=window.innerHeight-1;
+  let k=1;
+  for(let i=0;i<7;i++){
+    FW.style.transform='none';
+    FW.style.width=(vw/k)+'px';
+    const h=FW.scrollHeight;
+    if(h<=avail/k+0.5)break;
+    const nk=Math.max(0.42,(avail/h)*k*0.998);
+    if(nk>=k)break;
+    k=nk;
+  }
+  FW.style.width=(vw/k)+'px';
+  FW.style.transform=k<0.999?'scale('+k+')':'none';
+  document.body.style.overflow=(FW.scrollHeight*k>avail+2)?'auto':'hidden';
+}
+function fitSoon(){if(fitPending)return;fitPending=true;requestAnimationFrame(()=>{requestAnimationFrame(()=>{fitPending=false;fitScreen();});});}
+if(window.ResizeObserver&&FW){let lastH=0;new ResizeObserver(()=>{const h=FW.scrollHeight;if(Math.abs(h-lastH)>2){lastH=h;fitSoon();}}).observe(FW);}
+['input','change','click'].forEach(ev=>document.addEventListener(ev,fitSoon,true));
+window.addEventListener('resize',fitSoon);
+window.addEventListener('load',fitSoon);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSoon);
+fitScreen();
+
+}
+</script>
+</body></html>

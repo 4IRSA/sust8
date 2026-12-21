@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EIA review portal</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f8,#0b1622);--panel:light-dark(#ffffff,#122233);--ink:light-dark(#0e2841,#e6eef5);--mute:light-dark(#5b6b7b,#93a7b8);--line:light-dark(#dce6ec,#21384d);--soft:light-dark(#eef3f6,#0f1d2c);--teal:#087f84;--blue:#2463a8;--ok:#2fa66a;--warn:#f29f05;--bad:#d64545;--acc:#a23b72}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#fitwrap{transform-origin:top left;will-change:transform}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between;padding:10px max(2vw,14px);background:#0e2841;color:#fff;border-bottom:4px solid var(--acc)}
+.top h1{margin:0;font-size:21px;font-weight:700}
+.top p{margin:0;color:#7fd3dc;font-size:14px}
+.top a{color:#cfe3ec;font-size:13px;text-decoration:none;font-weight:600}
+.top a:hover{text-decoration:underline}
+.demo{font-size:13px;color:#f2c94c;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,330px);gap:12px;padding:12px max(2vw,14px);max-width:2100px;margin:0 auto;align-items:start}
+@media(max-width:1150px){.wrap{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.side{grid-column:1/-1}}
+@media(max-width:720px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px}
+.card h2{margin:0 0 9px;font-size:15px;font-weight:700;color:var(--acc)}
+label,.lab{display:block;font-size:14px;font-weight:600;margin:10px 0 5px}
+.card>label:first-of-type,.card>.lab:first-of-type{margin-top:0}
+select,input[type=range]{width:100%}
+select{font:15px Inter,"Segoe UI",sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:38px}
+input[type=range]{accent-color:var(--acc);height:26px}
+.val{float:right;font-weight:700;color:var(--blue)}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:10px}
+.seg.c3{grid-template-columns:repeat(3,1fr)}
+.seg button{font:600 14px Inter,"Segoe UI",sans-serif;border:0;border-radius:7px;padding:7px 4px;min-height:34px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #17a9c6;outline-offset:2px}
+.derived{margin-top:10px;padding:9px 11px;border-radius:8px;background:var(--soft);font-size:14px;color:var(--mute)}
+.derived b{color:var(--ink)}
+.figcard{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.fighead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 16px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.fighead h2{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);align-items:center}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.fig{padding:8px 10px;flex:1}
+.fig svg{width:100%;height:auto;display:block}
+.fig svg text{font-family:Inter,"Segoe UI",sans-serif}
+.note{padding:8px 14px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+.side{display:flex;flex-direction:column;gap:12px}
+.verdict{border-radius:12px;padding:14px;color:#fff;background:var(--ok)}
+.verdict small{display:block;font-size:13px;font-weight:600;opacity:.92}
+.verdict strong{display:block;font-size:25px;line-height:1.12;margin:3px 0}
+.verdict span{font-size:14px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.kpi b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:700;text-align:center;padding:4px}
+th:first-child,td:first-child{text-align:left}
+td{padding:5px 4px;border-top:1px solid var(--line);text-align:center}
+.chip{display:inline-block;min-width:58px;padding:3px 8px;border-radius:99px;color:#fff;font-size:12px;font-weight:700}
+.small{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+ul.tight{margin:6px 0 0;padding-left:18px;font-size:14px}
+ul.tight li{margin:3px 0}
+</style>
+</head>
+<body>
+<div id="fitwrap">
+<header class="top">
+  <div><h1>EIA review portal</h1><p>Document review, regulatory screening and geospatial intelligence · Phase VIII, Study 5</p></div>
+  <div style="text-align:right"><div class="demo">Illustrative demonstration with example values, not a validated model</div><a href="../index.html">&larr; All Phase VIII tools</a></div>
+</header>
+<main class="wrap">
+
+<style>
+.wrap{display:block;padding:0;max-width:none;gap:0}
+#fitwrap{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#fitwrap>main.wrap{flex:1;min-height:0}
+.app{display:flex;height:100%;min-height:0}
+.rail{width:188px;flex:none;background:#0e2841;color:#c3d6e3;display:flex;flex-direction:column;padding:8px 0;overflow:auto}
+.rail button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:#c3d6e3;font:600 12.5px Inter,"Segoe UI",sans-serif;text-align:left;padding:7px 12px;cursor:pointer;border-left:3px solid transparent}
+.rail button:hover{background:#17344f;color:#fff}
+.rail button.on{background:#17344f;color:#fff;border-left-color:var(--acc)}
+.rail .dot{width:7px;height:7px;border-radius:2px;background:#4d7a93;flex:none}
+.rail button.on .dot{background:var(--acc)}
+.rail .rhead{font-size:9.5px;letter-spacing:.12em;font-weight:800;color:#6e93ab;padding:11px 12px 3px;text-transform:uppercase}
+.rail .pill{margin-left:auto;font-size:10px;font-weight:800;background:#d64545;color:#fff;border-radius:9px;padding:0 5px;min-width:16px;text-align:center}
+.rail .pill.g{background:#2fa66a}.rail .pill.a{background:#f29f05;color:#2a3f52}
+.panel{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg);min-height:0}
+.sec{display:none;flex:1;min-height:0;padding:11px 12px;overflow:auto}
+.sec.on{display:block}
+.sec.flex.on{display:flex;gap:11px}
+.ai{width:330px;flex:none;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.ai.hid{display:none}
+.aih{padding:9px 11px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.aih b{font-size:13px;color:var(--acc)}
+.aih .sim{font-size:9.5px;font-weight:800;letter-spacing:.06em;background:#f1e4ec;color:#a23b72;border-radius:3px;padding:1px 5px;text-transform:uppercase}
+.aib{flex:1;overflow:auto;padding:10px 11px;display:flex;flex-direction:column;gap:9px;min-height:0}
+.msg{font-size:12.5px;line-height:1.5;border-radius:9px;padding:8px 10px;max-width:97%}
+.msg.u{background:var(--acc);color:#fff;align-self:flex-end;border-bottom-right-radius:2px}
+.msg.a{background:var(--soft);border-bottom-left-radius:2px}
+.msg.a b{color:var(--ink)}
+.cit{display:block;margin-top:5px;font-size:11px;color:var(--mute)}
+.cit a{color:var(--acc);text-decoration:none;font-weight:700;cursor:pointer}
+.unc{margin-top:5px;font-size:11px;color:#8a6a10;background:#fff6e8;border-left:3px solid #f29f05;padding:4px 7px;border-radius:0 5px 5px 0}
+.sugg{padding:7px 11px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:5px;max-height:132px;overflow:auto}
+.sugg button{font:600 11px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:13px;padding:4px 8px;cursor:pointer}
+.sugg button:hover{border-color:var(--acc);color:var(--acc)}
+.aif{padding:8px 11px;border-top:1px solid var(--line);display:flex;gap:6px}
+.aif input{flex:1;min-width:0;font:13px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.aif button{border:0;background:var(--acc);color:#fff;font:700 13px Inter,sans-serif;border-radius:8px;padding:0 13px;cursor:pointer}
+.h1row{display:flex;align-items:baseline;gap:10px;margin:0 0 9px;flex-wrap:wrap}
+.h1row h2{margin:0;font-size:16px;color:var(--ink);border:0;padding:0}
+.h1row .lead{font-size:12.5px;color:var(--mute)}
+.cols{display:grid;gap:11px}
+.c21{grid-template-columns:minmax(0,1fr) minmax(0,330px)}
+.c12{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px}
+.card h3{margin:0 0 7px;font-size:12.5px;font-weight:800;color:var(--acc);letter-spacing:.02em}
+table.t{border-collapse:collapse;width:100%;font-size:12px}
+table.t th{text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line);padding:5px 6px;white-space:nowrap}
+table.t td{border-bottom:1px solid var(--line);padding:5px 6px;vertical-align:top}
+table.t tr:hover td{background:var(--soft)}
+.sev{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:3px;padding:1px 6px;white-space:nowrap;color:#fff}
+.s0{background:#b3261e}.s1{background:#d64545}.s2{background:#f29f05;color:#2a3f52}.s3{background:#2463a8}.s4{background:#6b4fa0}.s5{background:#2fa66a}.s6{background:#8795a1}
+.mini{font-size:11px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.kpi2{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:9px;padding:9px 10px}
+.kpi2 b{display:block;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi2 span{font-size:11px;color:var(--mute)}
+.drop{border:2px dashed var(--line);border-radius:11px;padding:20px;text-align:center;background:var(--soft);cursor:pointer}
+.drop.hot{border-color:var(--acc);background:#fbf2f7}
+.drop b{display:block;font-size:14px;margin-bottom:3px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;justify-content:center}
+.chip{font-size:10.5px;font-weight:700;border:1px solid var(--line);border-radius:11px;padding:2px 8px;color:var(--mute);background:var(--panel)}
+.dtype{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dtype button{text-align:left;font:600 12px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 9px;cursor:pointer}
+.dtype button.on{border-color:var(--acc);background:#fbf2f7;color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.flist{display:flex;flex-direction:column;gap:5px}
+.fitem{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px}
+.fitem .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fitem .meta{margin-left:auto;color:var(--mute);font-size:11px;white-space:nowrap}
+.ok{color:#2fa66a;font-weight:800}
+.ext{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 9px;font-size:12.5px;align-items:center}
+.ext label{margin:0;font-size:11.5px;color:var(--mute);font-weight:600}
+.ext input,.ext select{font:12.5px Inter,sans-serif;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:100%;min-height:0}
+.conf{font-size:10px;font-weight:800;color:#2fa66a}
+.bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.btn{font:700 12px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:6px 10px;cursor:pointer}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{color:#fff;opacity:.9}
+.btn.sm{font-size:11px;padding:3px 7px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg2 button{font:700 11.5px Inter,sans-serif;border:0;background:var(--panel);color:var(--ink);padding:5px 9px;cursor:pointer}
+.seg2 button.on{background:var(--acc);color:#fff}
+.scroll{overflow:auto;min-height:0}
+.lay{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--line)}
+.lay input{margin:0}
+.sw{width:13px;height:13px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.18)}
+.lay .ar{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute);font-size:11px}
+.mapwrap{position:relative;width:100%;aspect-ratio:14/9.6;max-height:100%;flex:0 1 auto;margin:auto 0;min-width:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#cfe3ee}
+.mapwrap svg{display:block;width:100%;height:100%}
+.mapinfo{position:absolute;left:9px;bottom:9px;background:rgba(255,255,255,.93);border-radius:7px;padding:5px 9px;font-size:11px;font-variant-numeric:tabular-nums;color:#2a3f52;box-shadow:0 1px 5px rgba(0,0,0,.15)}
+.maptools{position:absolute;right:9px;top:9px;display:flex;gap:5px}
+.note2{font-size:11px;color:var(--mute);margin:6px 0 0}
+.pbar{display:flex;height:11px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.pbar i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mute);margin-top:5px}
+.legend span{display:flex;align-items:center;gap:4px}
+.diff{font-family:Consolas,monospace;font-size:11.5px;line-height:1.5}
+.diff .add{background:#e3f6ec;color:#17603c}
+.diff .del{background:#fde9e9;color:#8d2020;text-decoration:line-through}
+.docv{font-size:12px;line-height:1.6;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 15px;min-height:0;overflow:auto}
+.docv mark{background:#ffe9a8;padding:0 2px}
+.docv h4{margin:12px 0 4px;font-size:12.5px;color:var(--ink)}
+.docv .pg{font-size:10px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;border-top:1px dashed var(--line);padding-top:7px;margin-top:11px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:9px}
+.tabs button{border:0;background:none;font:700 12px Inter,sans-serif;color:var(--mute);padding:6px 9px;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#b9c8d3;border-radius:5px}
+::-webkit-scrollbar-track{background:transparent}
+</style>
+
+<div class="app">
+  <nav class="rail" id="rail" aria-label="Sections"></nav>
+  <div class="panel">
+    <div class="sec on" id="sec-dash"></div>
+    <div class="sec" id="sec-upload"></div>
+    <div class="sec" id="sec-project"></div>
+    <div class="sec flex" id="sec-doc"></div>
+    <div class="sec" id="sec-review"></div>
+    <div class="sec" id="sec-reg"></div>
+    <div class="sec" id="sec-sow"></div>
+    <div class="sec flex" id="sec-gis"></div>
+    <div class="sec flex" id="sec-samp"></div>
+    <div class="sec" id="sec-find"></div>
+    <div class="sec" id="sec-cmp"></div>
+    <div class="sec" id="sec-rep"></div>
+    <div class="sec" id="sec-kb"></div>
+    <div class="sec" id="sec-link"></div>
+  </div>
+  <aside class="ai" id="aiPanel" aria-label="AI assistant">
+    <div class="aih"><b>AI assistant</b><span class="sim">Simulated</span>
+      <button class="btn sm" id="aiClear" style="margin-left:auto">Clear</button></div>
+    <div class="aib" id="aiBody"></div>
+    <div class="sugg" id="aiSugg"></div>
+    <div class="aif"><input id="aiIn" placeholder="Ask about the uploaded documents" autocomplete="off"><button id="aiGo">Ask</button></div>
+  </aside>
+</div>
+
+</main>
+</div>
+<script>
+{
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+function seg(id,labels,get,set){const el=$(id);el.innerHTML=labels.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);update();});
+  return ()=>{for(const b of el.children)b.setAttribute('aria-pressed',+b.dataset.i===get());};}
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||12}" fill="${o.c||'var(--mute)'}" font-weight="${o.w||500}" text-anchor="${o.a||'start'}" ${o.extra||''}>${esc(t)}</text>`;
+const L=(x1,y1,x2,y2,c,w=1,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const P=(pts,c,w=2,d='',f='none')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('')}${f!=='none'?'Z':''}" fill="${f}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''} stroke-linejoin="round"/>`;
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${f}" ${o}/>`;
+const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// ============================================================ example content
+const PROJ={name:'Offshore Tie-in, Pipeline and Water Injection Facilities (example)',
+ prop:'Saudi Aramco (example)',cons:'Consultant A (example)',typ:'Offshore platform and subsea pipeline',
+ loc:'Arabian Gulf, offshore Jubail',area:'Platform 0.9 ha · pipeline 11.4 km · temporary dredge area 14.6 ha',
+ jur:'NCEC, with Royal Commission jurisdiction inshore of the shoreline crossing',cat:'Indicative Category 3',
+ off:'Wellhead platform, 11.4 km 16-inch subsea pipeline, shoreline crossing, temporary dredging',
+ ons:'Receiving facility within an existing plant boundary',
+ cons2:'Pipe-lay, trenching and backfill, shoreline open-cut crossing, platform installation',
+ oper:'Continuous water injection, intermittent produced-water discharge, standby generation',
+ disc:'Produced water 480 m3/d, cooling water 2 100 m3/d, hydrotest water 9 600 m3 one-off, flue gas',
+ recv:'Coral reef 1.8 km north-east, seagrass beds inshore, mangrove stand at the shoreline, commercial fishing grounds'};
+const CONF={name:97,prop:99,cons:94,typ:92,loc:96,area:88,cat:71,disc:84,recv:79};
+
+const DOCS=[
+ {n:'EIA Technical Report Rev 0.pdf',k:'EIA Technical Report',sz:'24.8 MB',p:318,st:'Text, 214 tables, 96 figures extracted'},
+ {n:'Appendix C - Marine survey data.xlsx',k:'Baseline data',sz:'6.1 MB',p:0,st:'41 sheets, 3 similar 912 records parsed'},
+ {n:'Appendix F - Dispersion modelling.pdf',k:'Modelling report',sz:'11.2 MB',p:88,st:'Text and 34 figures extracted'},
+ {n:'Scope of Work Rev B.docx',k:'Scope of Work',sz:'0.9 MB',p:34,st:'Headings and 12 tables extracted'},
+ {n:'GIS_package.zip',k:'GIS data',sz:'38.4 MB',p:0,st:'7 layers, EPSG:32639 detected'}];
+const DTYPES=['Environmental Impact Assessment (EIA) Technical Report','Scope of Work (SOW) for an Environmental Study',
+ 'Environmental Screening and Scoping Report','Environmental Monitoring Plan','Environmental Management Plan',
+ 'Environmental Baseline Assessment Report','Revised EIA Report with responses to reviewer comments'];
+
+// 18 review areas from the brief
+const AREAS=[['Completeness of the report',1],['Adequacy of baseline investigations',2],['Scientific validity of methodologies',2],
+ ['Representativeness of sampling locations',3],['Adequacy of seasonal sampling',3],['Appropriateness of laboratory analyses',1],
+ ['Quality assurance and quality control',2],['Environmental standards and regulatory requirements',3],
+ ['Adequacy of environmental modelling',3],['Impact identification and significance assessment',1],['Cumulative impacts',3],
+ ['Alternatives assessment',2],['Mitigation measures',1],['Environmental monitoring requirements',2],
+ ['Emergency preparedness',1],['Environmental management measures',1],['Conclusions and recommendations',1],
+ ['Internal consistency and supporting references',2]];
+// 0 satisfactory, 1 minor/ok, 2 technically inadequate, 3 critical or missing
+const ASTAT=['Satisfactory','Acceptable','Technically inadequate','Critical or missing'];
+
+const SEV=['Critical deficiency','Major deficiency','Minor deficiency','Clarification required','Recommendation','Satisfactory','Not applicable'];
+const KIND=['Regulatory non-compliance','Technical inadequacy','Scientific improvement'];
+const DISC=['Marine ecology','Water quality','Sediment quality','Modelling','Air quality and noise','Socio-economics','Waste and chemicals','Risk and emergency','Management and monitoring'];
+
+const F=[
+ ['D-01','6.4 Dispersion modelling',142,3,0,1,'Model calibration against measured currents is not demonstrated','Section 6.4.2 reports model set-up and a single validation figure. No comparison of modelled and measured current speed or direction is presented, and no skill statistic is given.','SAEP-13 FEL-2 requirement for a defensible impact prediction; NCEC Executive Regulations Art. 11 on prediction methods','Provide calibration against the measured current record, with skill statistics and a sensitivity run on the dispersion coefficient.'],
+ ['D-02','6.4 Dispersion modelling',147,3,1,1,'Seasonal variability is not covered','Only summer stratification is modelled. Winter and transitional conditions, when the current regime reverses, are not simulated.','Aramco environmental procedure for discharge impact prediction; good practice for Gulf seasonal reversal','Add winter and transitional simulations, or justify in writing why the summer case is the worst case for every receptor.'],
+ ['D-03','5.2 Marine ecology baseline',96,0,1,1,'Coral survey effort is not representative','Three transects were surveyed on the reef 1.8 km from the platform. The reef extends over about 2.4 km2. No replication inside and outside the predicted plume footprint.','NCEC baseline survey expectations for a Category 3 marine project','Extend the survey to at least nine transects stratified by depth, with reference transects outside the predicted footprint.'],
+ ['D-04','5.4 Sediment quality',118,2,0,0,'Sediment results are not normalised','Metal concentrations are compared directly with a single numerical guideline. Grain size and aluminium are reported but not used to account for natural variation between stations.','KFUPM-ARCEMS baseline approach (Study 4); NCEC guidance on comparison against natural ranges','Normalise metals to aluminium or to fines content and compare against the field-area natural range before concluding enrichment.'],
+ ['D-05','5.3 Water quality baseline',108,1,2,1,'Single-season sampling only','Water column sampling was carried out in April 2026 only. The report states two seasons were planned.','NCEC Executive Regulations on baseline representativeness; internal inconsistency with Section 4.3','Complete a second survey in the opposite season, or state clearly that the baseline is single-season and carry the limitation into the impact assessment.'],
+ ['D-06','7.6 Cumulative impacts',201,0,0,1,'Cumulative impact assessment is absent','Section 7.6 is one paragraph stating no cumulative impacts are expected. Two approved projects within 5 km are not considered.','NCEC Executive Regulations requirement for cumulative assessment in Category 3 projects','Assess cumulative impact with the two nearby approved projects, at minimum for turbidity, underwater noise and habitat loss.'],
+ ['D-07','8.2 Mitigation measures',226,8,2,1,'Mitigation measures are not assigned','Mitigation is listed as general commitments without responsible party, timing or verification method.','Aramco environmental procedure on mitigation tracking','Convert the list into a register with owner, timing, verification method and the monitoring that confirms each measure.'],
+ ['D-08','9.1 Monitoring plan',244,8,1,1,'Monitoring plan has no frequency or locations','The plan names parameters but not stations, frequency, duration or trigger values.','NCEC Executive Regulations on monitoring commitments','Add station coordinates, frequency, duration, analytical methods and the action levels that trigger a response.'],
+ ['D-09','6.2 Air quality',128,4,2,2,'Ambient air quality compliance is not demonstrated','Emission rates are tabulated. No dispersion result is compared with ambient standards at the nearest receptor.','SAES-A-102 requirement to demonstrate compliance with ambient air quality standards','Model stack emissions and present predicted ground-level concentrations against the applicable ambient standards.'],
+ ['D-10','3.1 Regulatory framework',38,8,0,1,'Royal Commission regulations are not addressed','The shoreline crossing and receiving facility fall inside the Royal Commission jurisdiction. RCER-2015 is not referenced anywhere in the report.','RCER-2015 applicability to activities within the Royal Commission area','Add an RCER-2015 compliance section covering discharge limits, monitoring and reporting for the inshore components.'],
+ ['D-11','5.5 Underwater noise',124,4,2,1,'Piling noise assessment uses a generic source level','Source levels are taken from a literature value for a different pile diameter. No attenuation modelling and no marine mammal exposure criteria.','Good practice for impulsive noise assessment; NCEC protected species provisions','Model piling noise for the actual pile diameter and hammer energy, and assess exposure against accepted thresholds.'],
+ ['D-12','4.2 Alternatives',62,5,2,2,'Alternatives are described but not compared','Three route alternatives are described. No comparison of environmental consequences and no basis for the selected route.','NCEC Executive Regulations on alternatives assessment','Add a comparative table of the three routes against habitat interaction, length, dredge volume and risk, and state the basis of selection.'],
+ ['D-13','5.2 Marine ecology baseline',99,0,3,1,'Sampling station coordinates are inconsistent','Table 5-4 lists station MS-07 at 27 deg 12.4 min N while Appendix C lists the same station 1.9 km away.','Internal inconsistency between the report and Appendix C','Confirm the correct coordinate and reissue the station table and the GIS layer.'],
+ ['D-14','7.3 Produced water',186,1,2,1,'Mixing zone is assumed, not derived','The report applies a 100 m mixing zone without deriving it from the discharge characteristics or obtaining agreement.','NCEC discharge provisions; mixing zone must be agreed, not assumed','Derive the mixing zone from the dispersion model and record the regulator agreement that applies to it.'],
+ ['D-15','10.2 Emergency response',262,7,2,2,'Spill response is generic','The oil spill response section is a generic plan with no sensitivity map, no response time and no equipment inventory for this location.','Aramco emergency preparedness requirements','Add a site-specific sensitivity map, response times and the equipment that covers the pipeline route.'],
+ ['D-16','5.6 Fisheries and socio-economics',131,5,2,2,'Fishing activity is asserted, not surveyed','The report states fishing activity is limited, citing no survey, landing data or consultation.','NCEC socio-economic assessment expectations','Support the statement with landing statistics or a short consultation with the local fishing cooperative.'],
+ ['D-17','2.4 Project description',24,8,3,2,'Hydrotest water disposal is not described','Volume is given as 9 600 m3. Chemical additives, treatment and disposal route are not stated.','NCEC Executive Regulations on waste streams','State the additives, concentration, treatment and the approved disposal route.'],
+ ['D-18','Appendix C',0,2,3,2,'Laboratory detection limits exceed the comparison values','For cadmium and mercury the reported detection limits are above the guideline values used for comparison.','Good laboratory practice; comparison against guideline requires a lower limit','Reanalyse the archived samples with a method whose detection limit is below the comparison value, or state the limitation.'],
+ ['D-19','6.1 Impact significance',136,8,4,2,'Significance criteria are not defined','Impacts are rated minor to moderate with no definition of the rating scale.','Good practice for transparent significance assessment','Add the significance matrix and the definitions used for magnitude, sensitivity and the resulting rating.'],
+ ['D-20','5.1 Study area',88,0,5,2,'Study area and survey timing are clearly stated','Section 5.1 defines the study area, the survey window and the vessel used.','','No action. Recorded as satisfactory.'],
+ ['D-21','11 Conclusions',281,8,3,2,'Conclusions rest on findings that are open','The conclusion states no significant residual impact while the cumulative and air quality assessments are incomplete.','Internal consistency','Reissue the conclusion after the open items are closed.'],
+ ['D-22','Appendix F',0,3,2,1,'Boundary conditions are not stated','The modelling appendix does not report the open boundary forcing, the grid resolution near the outfall or the time step.','Reproducibility of the prediction','Report the model set-up in full so the result can be reproduced and reviewed.']];
+const FIELDS=['id','sec','pg','disc','sev','kind','txt','evid','rule','act'];
+let FIND=F.map(r=>{const o={};FIELDS.forEach((k,i)=>o[k]=r[i]);o.status='open';o.note='';return o;});
+
+// regulatory screening matrix
+const REG=[
+ ['SAEP-13','Environmental screening statement at FEL-1','Required','met','Submitted 2026-02-14'],
+ ['SAEP-13','Full EIA prepared at FEL-2','Required','met','This submission'],
+ ['NCEC Law Art. 7','Environmental permit application','Required','met','Reference quoted in Section 3.2'],
+ ['NCEC Exec. Reg.','Project classification confirmed with the regulator','Required','open','Report states Category 3, no confirmation letter attached'],
+ ['NCEC Exec. Reg.','Scoping report issued before the EIA','Required','met','Appendix A'],
+ ['NCEC Exec. Reg.','Baseline representative of the affected environment','Required','gap','Single-season water quality, limited coral effort'],
+ ['NCEC Exec. Reg.','Cumulative impacts assessed','Required','gap','Section 7.6 incomplete'],
+ ['NCEC Exec. Reg.','Alternatives compared','Required','gap','Described but not compared'],
+ ['NCEC Exec. Reg.','Mixing zone agreed with the regulator','Required','gap','Assumed at 100 m'],
+ ['NCEC Exec. Reg.','Monitoring plan with frequency and locations','Required','gap','Parameters only'],
+ ['SAES-A-102','Ambient air quality compliance demonstrated','Required','gap','Emissions tabulated, no ground-level result'],
+ ['RCER-2015','Royal Commission discharge limits applied inshore','Required','gap','Not referenced in the report'],
+ ['RCER-2015','Royal Commission monitoring and reporting','Required','gap','Not referenced in the report'],
+ ['NCEC Exec. Reg.','Protected species provisions considered','Conditional','gap','Marine mammal exposure not assessed'],
+ ['Aramco procedure','Mitigation register with owners','Required','gap','General commitments only'],
+ ['Aramco procedure','Waste streams and disposal routes stated','Required','gap','Hydrotest water not described'],
+ ['Aramco procedure','Emergency response specific to the site','Required','gap','Generic plan'],
+ ['NCEC Exec. Reg.','Public or stakeholder consultation recorded','Conditional','open','No record for the fishing community']];
+
+// scope of work assessment
+const SOW=[
+ ['Marine water quality survey','Proposed','Two seasons, 14 stations','ok',''],
+ ['Sediment quality and grain size','Proposed','14 stations, metals and TPH','gap','PAH suite and normalising parameters missing'],
+ ['Benthic infauna','Proposed','14 stations, one replicate','gap','Three replicates per station are needed for a defensible comparison'],
+ ['Coral and reef habitat survey','Proposed','Three transects','gap','Effort too low for a 2.4 km2 reef and no reference transects'],
+ ['Seagrass mapping and cover','Proposed','Imagery plus 6 quadrats','ok',''],
+ ['Mangrove condition survey','Missing','','miss','Mangrove stand lies at the shoreline crossing'],
+ ['Underwater noise measurement and modelling','Missing','','miss','Impulsive piling is planned within 2 km of a protected area'],
+ ['Dispersion modelling, calibrated','Proposed','Summer only','gap','Seasonal coverage and calibration against measured currents'],
+ ['Air dispersion modelling','Missing','','miss','Required to demonstrate SAES-A-102 compliance'],
+ ['Ecotoxicological testing of produced water','Missing','','miss','Continuous discharge with chemical additives'],
+ ['Environmental risk assessment','Proposed','Qualitative matrix','gap','Quantify for the spill and pipeline failure cases'],
+ ['Fisheries and socio-economic survey','Proposed','Desk study','gap','Landing data or consultation needed'],
+ ['Turtle nesting survey','Conditional','','cond','Only if shoreline works fall inside the nesting season'],
+ ['Protected area interaction assessment','Missing','','miss','Project footprint lies 1.1 km from a declared area'],
+ ['Archaeological and heritage screening','Proposed','Desk study','red','Already covered by the regional survey held by the proponent'],
+ ['Meteorological station installation','Proposed','12 months','red','Existing station 6 km away provides the same record']];
+
+// knowledge base
+const KB=[
+ ['Saudi Aramco Engineering Procedure SAEP-13','Project environmental impact assessments','Edition to confirm','Aramco','loaded'],
+ ['Saudi Aramco Engineering Standard SAES-A-102','Ambient air quality','Edition to confirm','Aramco','loaded'],
+ ['NCEC Environmental Law','Royal Decree M/165','1441H','Kingdom','loaded'],
+ ['NCEC Executive Regulations','Environmental licensing and classification','Current issue','Kingdom','loaded'],
+ ['Royal Commission Environmental Regulations','RCER-2015, Vol. I and II','2015','RC cities','loaded'],
+ ['IFC and IMO guidance','General EHS guidelines, MARPOL annexes','Various','International','loaded'],
+ ['ARCEMS baseline datasets','Nine offshore field areas, sediment and water','2015-2026','KFUPM','indexed'],
+ ['Historical EIA submissions','Accepted and returned reports with EPD comments','2012-2026','Aramco EPD','restricted'],
+ ['Arabian Gulf scientific literature','Peer-reviewed marine studies','Continuous','Open','indexed']];
+
+// ============================================================ geometry
+function area(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]*p[i][1]-p[i][0]*p[j][1]);return Math.abs(a/2);}
+function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const xi=p[i][0],yi=p[i][1],xj=p[j][0],yj=p[j][1];
+ if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;}
+function d2seg(x,y,ax,ay,bx,by){const dx=bx-ax,dy=by-ay;const L=dx*dx+dy*dy;let t=L?((x-ax)*dx+(y-ay)*dy)/L:0;t=Math.max(0,Math.min(1,t));
+ const px=ax+t*dx,py=ay+t*dy;return Math.hypot(x-px,y-py);}
+function dPolyPt(x,y,p){let m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++)m=Math.min(m,d2seg(x,y,p[j][0],p[j][1],p[i][0],p[i][1]));
+ return inPoly(x,y,p)?0:m;}
+function dPolys(x,y,ps){let m=1e9;for(const p of ps)m=Math.min(m,dPolyPt(x,y,p));return m;}
+function polyDist(a,b){let m=1e9;for(const v of a)m=Math.min(m,dPolyPt(v[0],v[1],b));for(const v of b)m=Math.min(m,dPolyPt(v[0],v[1],a));return m;}
+function centroid(p){let x=0,y=0;p.forEach(q=>{x+=q[0];y+=q[1]});return [x/p.length,y/p.length];}
+function corridor(line,w){const L=[],R=[];for(let i=0;i<line.length;i++){
+ const a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;
+ L.push([line[i][0]-dy*w,line[i][1]+dx*w]);R.push([line[i][0]+dy*w,line[i][1]-dx*w]);}
+ return L.concat(R.reverse());}
+
+// ============================================================ example geospatial scene (illustrative)
+const MW=14,MH=9.6,PX=100;                       // km extent, pixels per km
+const LAND=[[0,0],[1.5,0],[1.3,1.4],[1.6,2.6],[1.1,3.6],[1.45,4.6],[0.9,5.6],[1.3,6.6],[0.8,7.6],[1.2,8.6],[0.6,9.6],[0,9.6]];
+const BIO=[
+ {id:'coralA',n:'Coral reef, north-east',c:'#e5736a',p:[[8.6,5.6],[9.8,5.2],[10.8,5.8],[10.6,7.0],[9.4,7.4],[8.5,6.6]]},
+ {id:'coralB',n:'Coral reef, east',c:'#e5736a',p:[[11.6,2.4],[12.8,2.2],[13.2,3.2],[12.2,3.8],[11.4,3.2]]},
+ {id:'sg1',n:'Seagrass, inshore',c:'#2f9e6e',p:[[1.6,3.4],[3.6,3.0],[4.6,3.8],[4.4,5.2],[3.0,5.8],[1.8,5.2]]},
+ {id:'sg2',n:'Seagrass, central',c:'#2f9e6e',p:[[5.6,1.4],[7.2,1.2],[7.8,2.2],[6.8,3.0],[5.6,2.6]]},
+ {id:'mang',n:'Mangrove',c:'#1d6b4a',p:[[1.0,6.8],[1.75,7.0],[1.95,7.8],[1.5,8.5],[0.95,8.4],[0.82,7.5]]},
+ {id:'rock',n:'Rocky reef, macroalgae',c:'#8a6d3b',p:[[12.0,7.2],[13.4,7.0],[13.6,8.2],[12.4,8.6]]},
+ {id:'sabk',n:'Sabkha and intertidal',c:'#cbb994',p:[[0.3,4.9],[1.15,5.05],[1.2,6.3],[0.45,6.4]]},
+ {id:'turt',n:'Turtle nesting beach',c:'#d9a441',p:[[1.32,1.05],[1.62,1.5],[1.5,2.55],[1.2,2.5],[1.28,1.6]]},
+ {id:'art',n:'Artificial reef',c:'#6b4fa0',p:[[7.8,1.0],[8.4,1.0],[8.4,1.6],[7.8,1.6]]}];
+const OVL=[
+ {id:'mpa',n:'Protected area',c:'#1f7a8c',p:[[8.2,5.2],[11.2,4.8],[11.6,7.6],[8.6,8.0]],hatch:1},
+ {id:'dug',n:'Dugong habitat',c:'#4b86c4',p:[[2.0,2.8],[5.0,2.6],[5.2,5.6],[2.2,6.0]],hatch:1},
+ {id:'fish',n:'Commercial fishing ground',c:'#8795a1',p:[[4.0,0.4],[13.6,0.4],[13.6,2.0],[9.0,2.6],[4.6,2.2]],hatch:1}];
+const ROUTE=[[9.05,4.45],[7.6,4.2],[6.2,3.6],[4.9,3.6],[3.6,4.0],[2.4,4.2],[1.45,4.35]];
+const PLAT=[[8.95,4.35],[9.15,4.32],[9.18,4.52],[8.98,4.55]];
+const DREDGE=[[1.45,4.15],[1.98,4.2],[2.02,4.58],[1.5,4.55]];
+const PIPE=corridor(ROUTE,0.03);
+const PPOLY=[PLAT,PIPE,DREDGE];
+const EXIST={pipe:[[5.0,8.9],[8.4,7.9],[13.2,6.3]],plat:[12.0,5.0],outfall:[1.5,2.9]};
+let ST=[['MS-01',9.30,4.70,1],['MS-02',9.00,4.10,1],['MS-03',9.62,5.10,1],['MS-04',8.40,4.50,1],['MS-05',7.00,3.90,1],
+ ['MS-06',5.50,3.60,1],['MS-07',3.90,3.90,1],['MS-08',2.60,4.20,1],['MS-09',1.80,4.30,1],['MS-10',1.70,4.90,1],
+ ['MS-11',12.60,8.40,0],['MS-12',3.00,1.20,0],['MS-13',9.80,6.20,1],['MS-14',2.60,5.00,1]].map(s=>({id:s[0],x:s[1],y:s[2],imp:s[3],prop:0}));
+
+// ---- raster: 50 m cells. For each cell: which biotope, and distance to the project footprint
+const GX=Math.round(MW/0.05),GY=Math.round(MH/0.05),CELL=0.05*0.05;
+const G_BIO=new Int8Array(GX*GY).fill(-1),G_OVL=new Int8Array(GX*GY).fill(-1),G_D=new Float32Array(GX*GY),G_LAND=new Uint8Array(GX*GY);
+(function raster(){
+ for(let j=0;j<GY;j++){const y=(j+0.5)*0.05;
+  for(let i=0;i<GX;i++){const x=(i+0.5)*0.05,k=j*GX+i;
+   if(inPoly(x,y,LAND))G_LAND[k]=1;
+   for(let b=0;b<BIO.length;b++)if(inPoly(x,y,BIO[b].p)){G_BIO[k]=b;break;}
+   for(let b=0;b<OVL.length;b++)if(inPoly(x,y,OVL[b].p)){G_OVL[k]=b;break;}
+   G_D[k]=dPolys(x,y,PPOLY);}}
+})();
+function bioArea(b){let n=0;for(let k=0;k<G_BIO.length;k++)if(G_BIO[k]===b)n++;return n*CELL;}
+function ovlArea(b){let n=0;for(let k=0;k<G_OVL.length;k++)if(G_OVL[k]===b)n++;return n*CELL;}
+function bioWithin(b,d){let n=0;for(let k=0;k<G_BIO.length;k++)if(G_BIO[k]===b&&G_D[k]<=d)n++;return n*CELL;}
+function ovlWithin(b,d){let n=0;for(let k=0;k<G_OVL.length;k++)if(G_OVL[k]===b&&G_D[k]<=d)n++;return n*CELL;}
+const AREA_BIO=BIO.map((_,i)=>bioArea(i)),AREA_OVL=OVL.map((_,i)=>ovlArea(i));
+const DIST_BIO=BIO.map(b=>polyDist(b.p,PLAT)),DIST_OVL=OVL.map(b=>polyDist(b.p,PLAT));
+const DIST_BIO_ANY=BIO.map(b=>Math.min(...PPOLY.map(q=>polyDist(b.p,q))));
+const DIST_OVL_ANY=OVL.map(b=>Math.min(...PPOLY.map(q=>polyDist(b.p,q))));
+const A_PLAT=area(PLAT),A_PIPE=area(PIPE),A_DREDGE=area(DREDGE),A_TOT=A_PLAT+A_PIPE+A_DREDGE;
+const ROUTE_LEN=(()=>{let s=0;for(let i=1;i<ROUTE.length;i++)s+=Math.hypot(ROUTE[i][0]-ROUTE[i-1][0],ROUTE[i][1]-ROUTE[i-1][1]);return s;})();
+const BUFS=[0.1,0.25,0.5,1,2,5];
+let buf=0.5, layOn={}, mapMode='gis', measure=null, mFrom=null;
+[...BIO,...OVL].forEach(l=>layOn[l.id]=1);
+layOn.sat=0;layOn.st=1;layOn.proj=1;layOn.exist=1;layOn.buf=1;
+const ha=v=>v*100;                                   // km2 -> ha
+const f1=v=>v.toFixed(1),f2=v=>v.toFixed(2);
+const km=v=>v<0.005?'intersected by the works':f2(v)+' km';
+
+// ============================================================ map
+const sx=x=>x*PX, sy=y=>(MH-y)*PX;
+const pth=p=>'M'+p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join('L')+'Z';
+const lin=p=>'M'+p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join('L');
+function mapSVG(){
+ let s=`<svg viewBox="0 0 ${MW*PX} ${MH*PX}" preserveAspectRatio="xMidYMid meet" id="map">
+ <defs>
+  <pattern id="hx" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="10" stroke="#ffffff" stroke-width="3" opacity=".55"/></pattern>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#cfe3ee"/><stop offset="1" stop-color="#b9d5e4"/></linearGradient>
+ </defs>
+ <rect width="100%" height="100%" fill="url(#sea)"/>`;
+ if(layOn.sat)s+=`<rect width="100%" height="100%" fill="#4a6276" opacity=".55"/>`;
+ for(let i=0;i<=MW;i++)s+=`<line x1="${sx(i)}" y1="0" x2="${sx(i)}" y2="${MH*PX}" stroke="#ffffff" stroke-width=".8" opacity=".35"/>`;
+ for(let j=0;j<=MH;j++)s+=`<line x1="0" y1="${sy(j)}" x2="${MW*PX}" y2="${sy(j)}" stroke="#ffffff" stroke-width=".8" opacity=".35"/>`;
+ OVL.forEach((o,i)=>{if(!layOn[o.id])return;
+  s+=`<path d="${pth(o.p)}" fill="${o.c}" opacity=".20"/><path d="${pth(o.p)}" fill="url(#hx)" opacity=".30"/>
+      <path d="${pth(o.p)}" fill="none" stroke="${o.c}" stroke-width="2.5" stroke-dasharray="9 5"/>`;});
+ BIO.forEach((b,i)=>{if(!layOn[b.id])return;
+  s+=`<path d="${pth(b.p)}" fill="${b.c}" opacity=".78" stroke="#ffffff" stroke-width="1.4"/>`;});
+ s+=`<path d="${pth(LAND)}" fill="#e6dcc6" stroke="#c7b998" stroke-width="2"/>`;
+ if(layOn.buf){const w=(buf*PX*2).toFixed(1);
+  s+=`<g opacity=".17" fill="#a23b72" stroke="#a23b72" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">`+
+     PPOLY.map(p=>`<path d="${pth(p)}"/>`).join('')+`</g>`+
+     `<g fill="none" stroke="#a23b72" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" opacity=".55">`+
+     PPOLY.map(p=>`<path d="${pth(p)}" stroke-width="${w}"/>`).join('')+`</g>`;}
+ if(layOn.exist){s+=`<path d="${lin(EXIST.pipe)}" fill="none" stroke="#5b6b7b" stroke-width="4" stroke-dasharray="14 7"/>
+   <circle cx="${sx(EXIST.plat[0])}" cy="${sy(EXIST.plat[1])}" r="7" fill="#5b6b7b"/>
+   <circle cx="${sx(EXIST.outfall[0])}" cy="${sy(EXIST.outfall[1])}" r="6" fill="#5b6b7b"/>
+   <text x="${sx(EXIST.plat[0])+11}" y="${sy(EXIST.plat[1])+4}" font-size="15" fill="#3d4e5c">Existing platform</text>
+   <text x="${sx(EXIST.outfall[0])+10}" y="${sy(EXIST.outfall[1])+4}" font-size="15" fill="#3d4e5c">Existing outfall</text>`;}
+ if(layOn.proj){
+  s+=`<path d="${pth(PIPE)}" fill="#0e2841" opacity=".85"/><path d="${lin(ROUTE)}" fill="none" stroke="#0e2841" stroke-width="3"/>
+      <path d="${pth(DREDGE)}" fill="#c1571f" opacity=".85" stroke="#7d3a14" stroke-width="2"/>
+      <path d="${pth(PLAT)}" fill="#0e2841" stroke="#ffffff" stroke-width="2"/>
+      <circle cx="${sx(PLAT[0][0])+10}" cy="${sy(PLAT[0][1])-10}" r="9" fill="none" stroke="#0e2841" stroke-width="3"/>
+      <text x="${sx(9.3)}" y="${sy(4.15)}" font-size="16" font-weight="700" fill="#0e2841">Platform and discharge</text>
+      <text x="${sx(4.6)}" y="${sy(3.25)}" font-size="16" font-weight="700" fill="#0e2841">Pipeline route</text>
+      <text x="${sx(2.15)}" y="${sy(4.75)}" font-size="15" font-weight="700" fill="#7d3a14">Dredge area</text>`;}
+ if(layOn.st)ST.forEach(p=>{const c=p.prop?'#f29f05':(p.imp?'#a23b72':'#2463a8');
+  s+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="7.5" fill="${c}" stroke="#fff" stroke-width="2.2"/>
+      <text x="${sx(p.x)+10}" y="${sy(p.y)-7}" font-size="14" fill="#1d2b38" font-weight="600">${p.id}</text>`;});
+ if(mFrom&&measure)s+=`<circle cx="${sx(mFrom[0])}" cy="${sy(mFrom[1])}" r="6" fill="#d64545"/>`;
+ if(measure&&measure.to)s+=`<line x1="${sx(measure.from[0])}" y1="${sy(measure.from[1])}" x2="${sx(measure.to[0])}" y2="${sy(measure.to[1])}" stroke="#d64545" stroke-width="3" stroke-dasharray="8 5"/>`;
+ // north arrow + scale bar
+ s+=`<g transform="translate(${MW*PX-70},34)"><path d="M0,34 L10,0 L20,34 L10,26 Z" fill="#0e2841"/><text x="10" y="50" font-size="15" text-anchor="middle" fill="#0e2841" font-weight="700">N</text></g>`;
+ s+=`<g transform="translate(${MW*PX-250},${MH*PX-34})"><rect width="100" height="9" fill="#0e2841"/><rect x="100" width="100" height="9" fill="#fff" stroke="#0e2841"/>
+   <text x="0" y="-6" font-size="14" fill="#0e2841">0</text><text x="200" y="-6" font-size="14" text-anchor="end" fill="#0e2841">2 km</text></g>`;
+ return s+'</svg>';
+}
+function mapXY(ev){const sv=(document.querySelector('.sec.on #map')||document.getElementById('map'));const r=sv.getBoundingClientRect();
+ const x=(ev.clientX-r.left)/r.width*MW, y=MH-(ev.clientY-r.top)/r.height*MH;return [x,y];}
+function wireMap(){
+ const sv=document.querySelector('.sec.on #map')||document.getElementById('map');if(!sv)return;
+ sv.addEventListener('mousemove',e=>{const [x,y]=mapXY(e);const i=Math.floor(x/0.05),j=Math.floor(y/0.05);
+  const k=j*GX+i;let w='open water';
+  if(k>=0&&k<G_BIO.length){if(G_LAND[k])w='land';else if(G_BIO[k]>=0)w=BIO[G_BIO[k]].n;}
+  const ov=(k>=0&&k<G_OVL.length&&G_OVL[k]>=0)?' · '+OVL[G_OVL[k]].n:'';
+  const d=(k>=0&&k<G_D.length)?G_D[k]:0;
+  const el=document.querySelector('.sec.on #mapinfo')||document.getElementById('mapinfo');
+  if(el)el.textContent=`E ${f2(x)} km · N ${f2(y)} km · ${w}${ov} · ${d<0.001?'inside the footprint':f2(d)+' km from the project'}`;});
+ sv.addEventListener('click',e=>{const [x,y]=mapXY(e);
+  if(mapMode==='measure'){if(!mFrom){mFrom=[x,y];measure={from:[x,y]};}else{measure={from:mFrom,to:[x,y]};mFrom=null;}redrawMap();}
+  else if(mapMode==='add'){ST.push({id:'NEW-'+(ST.filter(s=>s.prop).length+1),x:+x.toFixed(2),y:+y.toFixed(2),imp:1,prop:1});renderSamp();}
+ });
+}
+function redrawMap(){const w=document.querySelector('.sec.on #mapbox')||document.getElementById('mapbox');if(!w)return;w.innerHTML=mapSVG()+
+ '<div class="mapinfo" id="mapinfo">Move the pointer over the map</div>'+
+ (measure&&measure.to?`<div class="mapinfo" style="left:auto;right:9px;bottom:9px;font-weight:700">Measured ${f2(Math.hypot(measure.to[0]-measure.from[0],measure.to[1]-measure.from[1]))} km</div>`:'');
+ wireMap();}
+
+// ============================================================ GIS section
+function spatial(){
+ const rows=[];
+ BIO.forEach((b,i)=>{const tot=AREA_BIO[i],dir=bioWithin(i,0.0001),bw=bioWithin(i,buf);
+  rows.push({n:b.n,c:b.c,tot,dir,bw,d:DIST_BIO_ANY[i]});});
+ OVL.forEach((b,i)=>{const tot=AREA_OVL[i],dir=ovlWithin(i,0.0001),bw=ovlWithin(i,buf);
+  rows.push({n:b.n,c:b.c,tot,dir,bw,d:DIST_OVL_ANY[i],ov:1});});
+ return rows;
+}
+function renderGIS(){
+ const rows=spatial();
+ const lay=[...BIO.map(b=>[b.id,b.n,b.c]),...OVL.map(o=>[o.id,o.n,o.c])];
+ const left=`<div class="card" style="width:252px;flex:none;display:flex;flex-direction:column;gap:9px;overflow:auto">
+  <div><h3>Uploaded spatial data</h3>
+   <div class="fitem"><span class="nm">GIS_package.zip</span><span class="meta">7 layers</span></div>
+   <p class="mini" style="margin:5px 0 0">Shapefile, KML, KMZ, GeoJSON, GeoPackage, coordinate CSV and georeferenced raster are accepted.
+   Detected CRS <b>EPSG:32639</b>, reprojected for display. Geometry validation: 7 of 7 layers valid.</p>
+   <p class="mini" style="margin:4px 0 0;color:#a23b72;font-weight:700">Example scene. Layer upload and reprojection are conceptual in this demonstration.</p></div>
+  <div><h3>Layers</h3>${lay.map(l=>`<label class="lay"><input type="checkbox" data-lay="${l[0]}" ${layOn[l[0]]?'checked':''}><span class="sw" style="background:${l[2]}"></span>${l[1]}</label>`).join('')}
+   <label class="lay"><input type="checkbox" data-lay="proj" ${layOn.proj?'checked':''}><span class="sw" style="background:#0e2841"></span>Project features</label>
+   <label class="lay"><input type="checkbox" data-lay="exist" ${layOn.exist?'checked':''}><span class="sw" style="background:#5b6b7b"></span>Existing infrastructure</label>
+   <label class="lay"><input type="checkbox" data-lay="st" ${layOn.st?'checked':''}><span class="sw" style="background:#a23b72"></span>Sampling stations</label>
+   <label class="lay"><input type="checkbox" data-lay="buf" ${layOn.buf?'checked':''}><span class="sw" style="background:#e3c4d5"></span>Screening buffer</label>
+   <label class="lay"><input type="checkbox" data-lay="sat" ${layOn.sat?'checked':''}><span class="sw" style="background:#4a6276"></span>Satellite base (placeholder)</label></div>
+  <div><h3>Screening buffer</h3>
+   <div class="tools">${BUFS.map(b=>`<button class="btn sm ${buf===b?'pri':''}" data-buf="${b}">${b<1?b*1000+' m':b+' km'}</button>`).join('')}</div>
+   <p class="mini" style="margin:5px 0 0">Configurable screening distances. These are not automatically applicable regulatory limits.</p></div>
+  <div><h3>Map tools</h3><div class="tools">
+   <button class="btn sm ${mapMode==='measure'?'pri':''}" id="mMeas">Measure</button>
+   <button class="btn sm ${mapMode==='add'?'pri':''}" id="mAdd">Add station</button>
+   <button class="btn sm" id="mReset">Reset</button></div></div></div>`;
+ const right=`<div class="card" style="width:392px;flex:none;display:flex;flex-direction:column;gap:9px;overflow:auto">
+  <div><h3>Project footprint</h3>
+   <table class="t"><tr><td>Platform</td><td style="text-align:right">${f1(ha(A_PLAT))} ha</td></tr>
+   <tr><td>Pipeline corridor, ${f1(ROUTE_LEN)} km at 60 m</td><td style="text-align:right">${f1(ha(A_PIPE))} ha</td></tr>
+   <tr><td>Temporary dredge area</td><td style="text-align:right">${f1(ha(A_DREDGE))} ha</td></tr>
+   <tr><th>Total footprint</th><th style="text-align:right">${f1(ha(A_TOT))} ha</th></tr></table></div>
+  <div><h3>Habitat interaction at ${buf<1?buf*1000+' m':buf+' km'}</h3>
+   <table class="t"><tr><th>Layer</th><th style="text-align:right">Direct loss</th><th style="text-align:right">In buffer</th><th style="text-align:right">Distance</th></tr>
+   ${rows.map(r=>`<tr><td><span class="sw" style="background:${r.c};display:inline-block;vertical-align:-2px;margin-right:5px"></span>${r.n}${r.ov?' <span class="mini">(ovl)</span>':''}</td>
+    <td style="text-align:right;white-space:nowrap">${r.dir>0.0001?f1(ha(r.dir))+' ha<br><span class="mini">'+(100*r.dir/r.tot).toFixed(1)+' % of layer</span>':'-'}</td>
+    <td style="text-align:right;white-space:nowrap">${r.bw>0.0001?f1(ha(r.bw))+' ha':'-'}</td>
+    <td style="text-align:right;white-space:nowrap">${r.d<0.001?'overlap':f2(r.d)+' km'}</td></tr>`).join('')}</table>
+   <p class="mini" style="margin:5px 0 0">Areas computed on a 50 m grid from the uploaded geometry. Direct means the footprint intersects the layer.
+   A layer inside the buffer is a screening flag for indirect effect, not a predicted impact: turbidity, noise and discharge dispersion still need modelling.</p></div>
+  <div><h3>Sensitivity summary</h3>${sensSummary(rows)}</div></div>`;
+ document.getElementById('sec-gis').innerHTML=left+
+  `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px">
+    <div class="h1row"><h2>GIS and marine biotopes</h2><span class="lead">Illustrative scene, Arabian Gulf. Click the map with a tool selected.</span></div>
+    <div class="mapwrap" id="mapbox"></div>
+    <div class="legend">${[...BIO,...OVL].map(b=>`<span><i class="sw" style="background:${b.c}"></i>${b.n}</span>`).join('')}
+     <span><i class="sw" style="background:#0e2841"></i>Project</span><span><i class="sw" style="background:#a23b72"></i>Impact station</span><span><i class="sw" style="background:#2463a8"></i>Reference station</span></div>
+   </div>`+right;
+ redrawMap();
+ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{layOn[c.dataset.lay]=c.checked?1:0;redrawMap();});
+ document.querySelectorAll('[data-buf]').forEach(b=>b.onclick=()=>{buf=+b.dataset.buf;renderGIS();});
+ document.getElementById('mMeas').onclick=()=>{mapMode=mapMode==='measure'?'gis':'measure';measure=null;mFrom=null;renderGIS();};
+ document.getElementById('mAdd').onclick=()=>{mapMode=mapMode==='add'?'gis':'add';renderGIS();};
+ document.getElementById('mReset').onclick=()=>{measure=null;mFrom=null;mapMode='gis';ST=ST.filter(s=>!s.prop);renderGIS();};
+}
+function sensSummary(rows){
+ const dir=rows.filter(r=>r.dir>0.0001),near=rows.filter(r=>r.dir<=0.0001&&r.bw>0.0001);
+ const mpa=rows.find(r=>r.n==='Protected area');
+ return `<ul class="tight" style="margin:0;padding-left:16px;font-size:12px;line-height:1.55">
+  <li><b>Direct habitat loss</b> is predicted for ${dir.length?dir.map(r=>r.n.toLowerCase()).join(', '):'no mapped habitat'}${dir.length?', totalling '+f1(ha(dir.reduce((s,r)=>s+r.dir,0)))+' ha':''}.</li>
+  <li><b>Within the ${buf<1?buf*1000+' m':buf+' km'} buffer</b> but not directly intersected: ${near.length?near.map(r=>r.n.toLowerCase()).join(', '):'nothing further'}.</li>
+  <li>Nearest coral reef <b>${km(Math.min(DIST_BIO_ANY[0],DIST_BIO_ANY[1]))}</b> from the footprint, nearest seagrass <b>${km(Math.min(DIST_BIO_ANY[2],DIST_BIO_ANY[3]))}</b>, mangrove <b>${km(DIST_BIO_ANY[4])}</b>.</li>
+  <li>Declared protected area: <b>${km(DIST_OVL_ANY[0])}</b>.</li>
+  <li>Existing infrastructure within 5 km raises a <b>cumulative impact</b> question, which the report does not address (finding D-06).</li></ul>`;
+}
+// ============================================================ sampling design
+function sampAssess(){
+ const impact=ST.filter(s=>s.imp),ref=ST.filter(s=>!s.imp);
+ const dist=s=>dPolys(s.x,s.y,PPOLY);
+ const near=impact.filter(s=>dist(s)<=0.25).length;
+ const mix=impact.filter(s=>{const d=dist(s);return d>=0.05&&d<=0.2;}).length;
+ const refFar=ref.filter(s=>dist(s)>=3).length;
+ const cov=BIO.map((b,i)=>({n:b.n,i,k:ST.filter(s=>dPolyPt(s.x,s.y,b.p)<=0.1).length}));
+ const bands=[0.25,0.5,1,2,4].map(d=>impact.filter(s=>dist(s)<=d).length);
+ const checks=[
+  ['Stations inside the project footprint area',impact.filter(s=>dist(s)<0.001).length>=1,`${impact.filter(s=>dist(s)<0.001).length} station(s) inside the footprint`],
+  ['Near-field coverage within 250 m of the works',near>=2,`${near} station(s) within 250 m`],
+  ['A station at the assumed mixing-zone boundary',mix>=1,`${mix} station(s) between 50 m and 200 m of the discharge`],
+  ['Reference stations at least 3 km away',refFar>=2,`${refFar} reference station(s) beyond 3 km`],
+  ['A distance gradient away from the source',bands.filter((v,i)=>i===0||v>bands[i-1]).length>=4,`stations at ${bands.join(', ')} cumulative counts for 0.25, 0.5, 1, 2 and 4 km`],
+  ['Every mapped biotope sampled',cov.every(c=>c.k>0),`${cov.filter(c=>c.k>0).length} of ${cov.length} mapped biotopes have a station`],
+  ['Water depth recorded for each station',false,'depth is not supplied with the station list'],
+  ['Up-current and down-current pair at the discharge',false,'cannot be verified, no current data supplied with the design'],
+  ['Seasonal coverage stated',false,'one survey window only, see finding D-05']];
+ const gaps=cov.filter(c=>c.k===0);
+ return {checks,cov,gaps,impact,ref};
+}
+function renderSamp(){
+ const a=sampAssess();
+ const pass=a.checks.filter(c=>c[1]).length;
+ const left=`<div class="card" style="width:296px;flex:none;overflow:auto">
+  <h3>Design adequacy</h3>
+  <div class="kpi2" style="margin-bottom:8px"><b>${pass} of ${a.checks.length}</b><span>checks met by the proposed design</span></div>
+  <table class="t">${a.checks.map(c=>`<tr><td style="width:18px">${c[1]?'<span class="ok">&#10003;</span>':'<span style="color:#d64545;font-weight:800">!</span>'}</td>
+   <td><b>${c[0]}</b><br><span class="mini">${c[2]}</span></td></tr>`).join('')}</table>
+  <p class="mini" style="margin-top:6px">Checks run against the uploaded station coordinates and the mapped habitats. They are a screening aid, not an approved survey design.</p></div>`;
+ const right=`<div class="card" style="width:318px;flex:none;overflow:auto">
+  <h3>Stations (${ST.length})</h3>
+  <div class="tools" style="margin-bottom:7px">
+   <button class="btn sm ${mapMode==='add'?'pri':''}" id="sAdd">${mapMode==='add'?'Click the map to place':'Add station'}</button>
+   <button class="btn sm" id="sFill">Fill the gaps automatically</button>
+   <button class="btn sm" id="sCsv">Export coordinates</button></div>
+  <table class="t"><tr><th>ID</th><th>E km</th><th>N km</th><th>Role</th><th></th></tr>
+  ${ST.map((s,i)=>`<tr><td>${s.id}</td><td>${f2(s.x)}</td><td>${f2(s.y)}</td><td>${s.prop?'<span class="sev s2">Proposed by the portal</span>':(s.imp?'Impact':'Reference')}</td>
+   <td><button class="btn sm" data-del="${i}">Remove</button></td></tr>`).join('')}</table>
+  ${a.gaps.length?`<p class="mini" style="margin-top:7px"><b style="color:#d64545">Spatial gaps:</b> ${a.gaps.map(g=>g.n.toLowerCase()).join(', ')} have no station within 100 m. Recommended additional stations are placed at the centre of each unsampled habitat.</p>`:'<p class="mini" style="margin-top:7px">Every mapped habitat now carries at least one station.</p>'}</div>`;
+ document.getElementById('sec-samp').innerHTML=left+
+  `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px">
+    <div class="h1row"><h2>Sampling design assessment</h2><span class="lead">Proposed monitoring and baseline stations against the mapped habitats</span></div>
+    <div class="mapwrap" id="mapbox"></div>
+    <div class="legend"><span><i class="sw" style="background:#a23b72"></i>Impact station</span><span><i class="sw" style="background:#2463a8"></i>Reference station</span>
+     <span><i class="sw" style="background:#f29f05"></i>Proposed by the portal</span><span><i class="sw" style="background:#0e2841"></i>Project</span></div></div>`+right;
+ redrawMap();
+ document.getElementById('sAdd').onclick=()=>{mapMode=mapMode==='add'?'gis':'add';renderSamp();};
+ document.getElementById('sCsv').onclick=()=>dl('sampling_stations.csv','Station,East_km,North_km,Role\n'+ST.map(s=>`${s.id},${f2(s.x)},${f2(s.y)},${s.prop?'Proposed':(s.imp?'Impact':'Reference')}`).join('\n'));
+ document.getElementById('sFill').onclick=()=>{a.gaps.forEach(g=>{const b=BIO[g.i];let c=centroid(b.p);
+   if(!inPoly(c[0],c[1],b.p))c=[(b.p[0][0]+c[0])/2,(b.p[0][1]+c[1])/2];
+   ST.push({id:'REC-'+b.id.toUpperCase(),x:+c[0].toFixed(2),y:+c[1].toFixed(2),imp:1,prop:1});});renderSamp();};
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ST.splice(+b.dataset.del,1);renderSamp();});
+}
+function dl(name,txt,type){const b=new Blob([txt],{type:type||'text/plain;charset=utf-8'});const u=URL.createObjectURL(b);
+ const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+
+// ============================================================ small helpers
+const sevChip=i=>`<span class="sev s${i}">${SEV[i]}</span>`;
+function counts(){const c=[0,0,0,0,0,0,0];FIND.forEach(f=>{if(f.status!=='rejected')c[f.sev]++;});return c;}
+function donut(vals,cols,size){const tot=vals.reduce((a,b)=>a+b,0)||1;let a=-Math.PI/2,s='';const R=size/2,r=R*0.6;
+ vals.forEach((v,i)=>{if(!v)return;const a2=a+2*Math.PI*v/tot;const lg=a2-a>Math.PI?1:0;
+  s+=`<path d="M${R+R*Math.cos(a)},${R+R*Math.sin(a)} A${R},${R} 0 ${lg} 1 ${R+R*Math.cos(a2)},${R+R*Math.sin(a2)} L${R+r*Math.cos(a2)},${R+r*Math.sin(a2)} A${r},${r} 0 ${lg} 0 ${R+r*Math.cos(a)},${R+r*Math.sin(a)} Z" fill="${cols[i]}"/>`;a=a2;});
+ return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${s}<text x="${R}" y="${R+6}" text-anchor="middle" font-size="19" font-weight="800" fill="#0e2841">${tot}</text></svg>`;}
+const SEVC=['#b3261e','#d64545','#f29f05','#2463a8','#6b4fa0','#2fa66a','#8795a1'];
+
+// ============================================================ dashboard
+function renderDash(){
+ const c=counts(),areaBad=AREAS.filter(a=>a[1]>=2).length,regGap=REG.filter(r=>r[3]!=='met').length;
+ const comp=Math.round(100*AREAS.filter(a=>a[1]<2).length/AREAS.length);
+ const byD=DISC.map((d,i)=>FIND.filter(f=>f.disc===i&&f.sev<=2&&f.status!=='rejected').length);
+ const done=FIND.filter(f=>f.status!=='open').length;
+ document.getElementById('sec-dash').innerHTML=`
+ <div class="h1row"><h2>Review dashboard</h2><span class="lead">${PROJ.name} · EIA Technical Report Rev 0 · ${PROJ.cat}</span></div>
+ <div class="kpis">
+  <div class="kpi2" style="border-left-color:#2463a8"><b>${comp} %</b><span>Review areas judged adequate</span></div>
+  <div class="kpi2" style="border-left-color:#b3261e"><b>${c[0]}</b><span>Critical deficiencies</span></div>
+  <div class="kpi2" style="border-left-color:#d64545"><b>${c[1]}</b><span>Major deficiencies</span></div>
+  <div class="kpi2" style="border-left-color:#f29f05"><b>${c[2]}</b><span>Minor deficiencies</span></div>
+  <div class="kpi2" style="border-left-color:#2463a8"><b>${c[3]}</b><span>Clarifications required</span></div>
+  <div class="kpi2" style="border-left-color:#6b4fa0"><b>${regGap}</b><span>Regulatory requirements open</span></div></div>
+ <div class="cols c21" style="margin-top:11px">
+  <div class="card"><h3>Findings by environmental discipline</h3>
+   ${DISC.map((d,i)=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px"><span style="width:168px">${d}</span>
+    <div class="bar" style="flex:1"><i style="width:${byD[i]/Math.max(1,Math.max(...byD))*100}%"></i></div><b style="width:18px;text-align:right">${byD[i]}</b></div>`).join('')}
+   <h3 style="margin-top:11px">Review areas</h3>
+   <table class="t">${AREAS.map(a=>`<tr><td>${a[0]}</td><td style="text-align:right;white-space:nowrap">
+    <span class="sev ${a[1]===3?'s0':a[1]===2?'s1':a[1]===1?'s2':'s5'}">${ASTAT[a[1]]}</span></td></tr>`).join('')}</table></div>
+  <div style="display:flex;flex-direction:column;gap:11px">
+   <div class="card"><h3>Severity profile</h3>
+    <div style="display:flex;gap:11px;align-items:center">${donut(c,SEVC,116)}
+     <div style="font-size:11.5px;line-height:1.7">${SEV.map((s,i)=>c[i]?`<div><span class="sw" style="background:${SEVC[i]};display:inline-block;vertical-align:-2px;margin-right:5px"></span>${s}: <b>${c[i]}</b></div>`:'').join('')}</div></div></div>
+   <div class="card"><h3>Review progress</h3>
+    <div class="bar" style="height:11px"><i style="width:${100*done/FIND.length}%"></i></div>
+    <p class="mini" style="margin:6px 0 0">${done} of ${FIND.length} findings carry a reviewer decision. ${FIND.filter(f=>f.status==='accepted').length} accepted, ${FIND.filter(f=>f.status==='rejected').length} rejected, ${FIND.filter(f=>f.status==='edited').length} edited.</p></div>
+   <div class="card"><h3>Spatial screening</h3>
+    <table class="t"><tr><td>Total project footprint</td><td style="text-align:right"><b>${f1(ha(A_TOT))} ha</b></td></tr>
+    <tr><td>Habitat directly intersected</td><td style="text-align:right"><b>${f1(ha(BIO.reduce((s,_,i)=>s+bioWithin(i,0.0001),0)))} ha</b></td></tr>
+    <tr><td>Nearest coral reef</td><td style="text-align:right"><b>${f2(Math.min(DIST_BIO_ANY[0],DIST_BIO_ANY[1]))} km</b></td></tr>
+    <tr><td>Nearest protected area</td><td style="text-align:right"><b>${f2(DIST_OVL_ANY[0])} km</b></td></tr></table></div>
+   <div class="card" style="border-left:4px solid var(--acc)"><h3>What the reviewer should do next</h3>
+    <ol class="tight" style="margin:0;padding-left:16px;font-size:12px;line-height:1.55">
+     <li>Return the two critical findings (D-01, D-06) before any technical review of the remainder.</li>
+     <li>Confirm the project classification with the regulator, which fixes the rest of the screening.</li>
+     <li>Ask for the RCER-2015 section covering the inshore components.</li></ol></div></div></div>
+ <p class="note2">Illustrative demonstration. No overall compliance score is produced, and nothing here is a regulatory approval decision.</p>`;
+}
+// ============================================================ upload
+let dtype=0;
+function renderUpload(){
+ document.getElementById('sec-upload').innerHTML=`
+ <div class="h1row"><h2>Upload documents</h2><span class="lead">What type of document would you like to evaluate?</span></div>
+ <div class="cols c12">
+  <div class="card"><h3>1 · Document type</h3><div class="dtype">${DTYPES.map((d,i)=>`<button data-dt="${i}" class="${dtype===i?'on':''}">${d}</button>`).join('')}</div>
+   <p class="mini" style="margin-top:7px">The selected type decides which review rules are applied. A scope of work is assessed for sufficiency; a technical report is assessed for completeness and technical adequacy.</p>
+   <h3 style="margin-top:11px">Options</h3>
+   <label class="lay"><input type="checkbox" checked> Run OCR on scanned pages</label>
+   <label class="lay"><input type="checkbox" checked> Extract tables, figures and references</label>
+   <label class="lay"><input type="checkbox" checked> Keep documents inside the KFUPM environment</label>
+   <p class="mini" style="margin-top:7px;color:#a23b72;font-weight:700">Confidential documents are not sent to an external AI service in the proposed design.</p></div>
+  <div style="display:flex;flex-direction:column;gap:11px">
+   <div class="drop" id="drop"><b>Drag documents here, or click to choose</b>
+    <span class="mini">PDF, Word, Excel, multiple supporting documents and ZIP archives</span>
+    <div class="chips"><span class="chip">PDF</span><span class="chip">DOCX</span><span class="chip">XLSX</span><span class="chip">ZIP</span><span class="chip">SHP / KML / GeoJSON</span><span class="chip">Scanned, with OCR</span></div>
+    <input type="file" id="fin" multiple hidden></div>
+   <div class="card"><h3>Documents in this review</h3><div class="flist" id="flist"></div>
+    <p class="mini" style="margin-top:7px">Extraction results shown for the example set. Files added here are listed but not parsed in this demonstration.</p></div>
+   <div class="tools"><button class="btn pri" id="goExtract">Continue to project identification</button>
+    <span class="mini">Text, tables, figures, references and document structure are extracted before the review starts.</span></div></div></div>`;
+ drawFiles();
+ document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{dtype=+b.dataset.dt;renderUpload();});
+ const d=document.getElementById('drop'),fi=document.getElementById('fin');
+ d.onclick=()=>fi.click();
+ d.ondragover=e=>{e.preventDefault();d.classList.add('hot');};
+ d.ondragleave=()=>d.classList.remove('hot');
+ d.ondrop=e=>{e.preventDefault();d.classList.remove('hot');addFiles(e.dataTransfer.files);};
+ fi.onchange=()=>addFiles(fi.files);
+ document.getElementById('goExtract').onclick=()=>go('project');
+}
+let EXTRA=[];
+function addFiles(fs){[...fs].forEach(f=>EXTRA.push({n:f.name,k:'Added in this session',sz:(f.size/1048576).toFixed(1)+' MB',p:0,st:'Listed, not parsed in this demonstration'}));drawFiles();}
+function drawFiles(){const el=document.getElementById('flist');if(!el)return;
+ el.innerHTML=[...DOCS,...EXTRA].map(d=>`<div class="fitem"><span class="ok">&#10003;</span><span class="nm">${esc(d.n)}</span>
+  <span class="mini">${d.k}${d.p?' · '+d.p+' pages':''}</span><span class="meta">${d.sz} · ${d.st}</span></div>`).join('');}
+// ============================================================ project identification
+function renderProject(){
+ const F2=[['name','Project name'],['prop','Project proponent'],['cons','Consultant'],['typ','Project type'],['loc','Project location'],
+  ['area','Project area'],['off','Offshore and onshore components'],['cons2','Construction activities'],['oper','Operational activities'],
+  ['disc','Proposed discharges and emissions'],['recv','Environmentally sensitive receptors'],['jur','Applicable environmental jurisdiction'],
+  ['cat','Indicative regulatory classification']];
+ document.getElementById('sec-project').innerHTML=`
+ <div class="h1row"><h2>Project identification</h2><span class="lead">Extracted from the uploaded documents. Check and correct before the review runs.</span></div>
+ <div class="cols c21">
+  <div class="card"><h3>Extracted project information</h3><div class="ext">
+   ${F2.map(f=>`<label>${f[1]}${CONF[f[0]]?` <span class="conf">${CONF[f[0]]} %</span>`:''}</label><input value="${esc(PROJ[f[0]])}" data-pf="${f[0]}">`).join('')}</div>
+   <div class="tools" style="margin-top:9px"><button class="btn pri" id="confirmP">Confirm and run the review</button>
+    <span class="mini">Confidence is the extraction confidence, not a judgement on the project.</span></div></div>
+  <div style="display:flex;flex-direction:column;gap:11px">
+   <div class="card"><h3>What the portal derived</h3>
+    <ul class="tight" style="margin:0;padding-left:16px;font-size:12px;line-height:1.6">
+     <li>Offshore project with a shoreline crossing, so marine and coastal rules both apply.</li>
+     <li>Location inside the Royal Commission jurisdiction for the inshore components: <b>RCER-2015 applies in full</b> to those parts.</li>
+     <li>Continuous discharge to the sea, so discharge modelling and a mixing zone are mandatory.</li>
+     <li>Sensitive habitat within 2 km, so habitat survey, noise assessment and protected species provisions are triggered.</li>
+     <li>Indicative <b>Category 3</b>. The classification must be confirmed with the regulator; the portal does not classify.</li></ul></div>
+   <div class="card"><h3>Documents linked to this project</h3><div class="flist">
+    ${DOCS.map(d=>`<div class="fitem"><span class="nm">${esc(d.n)}</span><span class="meta">${d.k}</span></div>`).join('')}</div></div></div></div>`;
+ document.querySelectorAll('[data-pf]').forEach(i=>i.onchange=()=>{PROJ[i.dataset.pf]=i.value;});
+ document.getElementById('confirmP').onclick=()=>{renderDash();go('review');};
+}
+
+// ============================================================ technical review
+function renderReview(){
+ const bad=FIND.filter(f=>f.sev<=1&&f.status!=='rejected');
+ document.getElementById('sec-review').innerHTML=`
+ <div class="h1row"><h2>Technical review</h2><span class="lead">EIA Technical Report Rev 0 · 318 pages · 18 review areas</span></div>
+ <div class="cols c21">
+  <div class="card"><h3>Area by area</h3>
+   <table class="t"><tr><th>Review area</th><th>Status</th><th>What the portal checked</th></tr>
+   ${AREAS.map((a,i)=>`<tr><td><b>${a[0]}</b></td><td><span class="sev ${a[1]===3?'s0':a[1]===2?'s1':a[1]===1?'s2':'s5'}">${ASTAT[a[1]]}</span></td>
+    <td class="mini">${AREA_NOTE[i]}</td></tr>`).join('')}</table>
+   <p class="note2">A section that exists is not automatically adequate. Where a chapter is present, the portal also checks the technical content: for the dispersion modelling chapter it looks for calibration, validation, boundary conditions, seasonal variability and the treatment of sensitive receptors.</p></div>
+  <div style="display:flex;flex-direction:column;gap:11px">
+   <div class="card" style="border-left:4px solid #b3261e"><h3>Critical and major findings</h3>
+    ${bad.map(f=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">
+     <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px"><a class="btn sm" data-open="${f.id}">${f.id}</a>${sevChip(f.sev)}</div>
+     <b style="font-size:12.5px">${esc(f.txt)}</b><br><span class="mini">${esc(f.sec)}${f.pg?' · p. '+f.pg:''}</span></div>`).join('')}</div>
+   <div class="card"><h3>Technically inadequate, though present</h3>
+    <ul class="tight" style="margin:0;padding-left:16px;font-size:12px;line-height:1.6">
+     <li><b>Dispersion modelling</b> present at Section 6.4: no calibration against measured currents, no seasonal cases, boundary conditions not reported.</li>
+     <li><b>Coral baseline</b> present at Section 5.2: three transects on a 2.4 km2 reef, no reference transects.</li>
+     <li><b>Sediment assessment</b> present at Section 5.4: compared against one guideline value without normalising for grain size.</li>
+     <li><b>Noise assessment</b> present at Section 5.5: generic source level for a different pile diameter.</li></ul></div></div></div>`;
+ document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openDoc(b.dataset.open));
+}
+const AREA_NOTE=['All chapters required by the scoping report are present','Water quality single season; coral effort low',
+ 'Methods cited; modelling method not reproducible','Stations cluster along the pipeline; two habitats unsampled',
+ 'One survey window against two planned','Accredited laboratory; two detection limits above the comparison value',
+ 'QA plan present; field duplicates not reported','RCER-2015 not addressed; SAES-A-102 not demonstrated',
+ 'No calibration, no seasonal cases, boundaries not stated','Ratings given without a defined significance scale',
+ 'One paragraph; two nearby approved projects not considered','Three routes described, not compared',
+ 'Commitments listed without owner or verification','Parameters only, no stations or frequency',
+ 'Generic spill plan, no site sensitivity map','Management measures listed and assigned to the contractor',
+ 'Conclusion rests on open items','Station coordinates differ between the report and Appendix C'];
+
+// ============================================================ regulatory screening
+function renderReg(){
+ const st={met:['s5','Met'],gap:['s1','Gap'],open:['s3','To confirm']};
+ document.getElementById('sec-reg').innerHTML=`
+ <div class="h1row"><h2>Regulatory screening</h2><span class="lead">Clause-level matrix for this project type, location and scale</span></div>
+ <div class="cols c21"><div class="card">
+  <table class="t"><tr><th>Instrument</th><th>Requirement</th><th>Applies</th><th>Status</th><th>Basis in the submission</th></tr>
+  ${REG.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="mini">${r[2]}</td>
+   <td><span class="sev ${st[r[3]][0]}">${st[r[3]][1]}</span></td><td class="mini">${r[4]}</td></tr>`).join('')}</table>
+  <p class="note2">Every row cites the instrument it comes from. The portal never states a requirement it cannot retrieve from the knowledge base, and rule editions must be confirmed before the matrix is quoted.</p></div>
+  <div style="display:flex;flex-direction:column;gap:11px">
+   <div class="card"><h3>Why these rules</h3><ul class="tight" style="margin:0;padding-left:16px;font-size:12px;line-height:1.6">
+    <li><b>SAEP-13</b> sets the stage: an environmental screening statement at FEL-1 and the EIA at FEL-2.</li>
+    <li><b>NCEC law and executive regulations</b> set the category, the scoping report and the content of the assessment.</li>
+    <li><b>SAES-A-102</b> requires the EIA to demonstrate compliance with ambient air quality standards.</li>
+    <li><b>RCER-2015</b> applies in full because the shoreline crossing and the receiving facility sit inside the Royal Commission area.</li></ul></div>
+   <div class="card" style="border-left:4px solid #f29f05"><h3>Open point</h3>
+    <p style="margin:0;font-size:12px">The report states Category 3 but no confirmation from the regulator is attached. If the classification changes, eight rows of this matrix change with it. The portal flags the dependency rather than deciding the category.</p></div>
+   <div class="card"><h3>Jurisdiction split</h3><p style="margin:0;font-size:12px">Offshore components: NCEC. Inshore components from the shoreline crossing landward: Royal Commission, with NCEC retaining the overall licence. Both sets of discharge limits apply to the hydrotest water, and the stricter one governs.</p></div></div></div>`;
+}
+// ============================================================ scope of work
+let sowTab=0;
+function renderSow(){
+ const S={ok:['s5','Adequate'],gap:['s2','Insufficient'],miss:['s1','Missing'],red:['s4','Possibly redundant'],cond:['s3','Conditional']};
+ const body=sowTab===0?`<div class="card">
+   <table class="t"><tr><th>Investigation</th><th>In the scope</th><th>Proposed effort</th><th>Assessment</th><th>Reason</th></tr>
+   ${SOW.map(r=>`<tr><td><b>${r[0]}</b></td><td class="mini">${r[1]}</td><td class="mini">${r[2]||'-'}</td>
+    <td><span class="sev ${S[r[3]][0]}">${S[r[3]][1]}</span></td><td class="mini">${r[4]}</td></tr>`).join('')}</table>
+   <p class="note2">Assessed against the project type, the location, the discharges and the habitats within the screening buffer. Every addition carries a reason; nothing is added by default.</p></div>`
+ :`<div class="card"><h3>Generated revised Scope of Work</h3><pre style="white-space:pre-wrap;font:11.5px/1.55 Consolas,monospace;background:var(--soft);padding:11px;border-radius:8px;max-height:460px;overflow:auto">${esc(sowText())}</pre>
+   <div class="tools" style="margin-top:8px"><button class="btn pri" id="sowDl">Download the revised scope</button>
+    <span class="mini">Generated from the findings, the project characteristics and the applicable standards. A draft for the reviewer to edit, not an issued document.</span></div></div>`;
+ document.getElementById('sec-sow').innerHTML=`
+ <div class="h1row"><h2>Scope of work</h2><span class="lead">Scope of Work Rev B · 34 pages · assessed for sufficiency</span></div>
+ <div class="tabs"><button class="${sowTab===0?'on':''}" data-st="0">Assessment</button><button class="${sowTab===1?'on':''}" data-st="1">Generate a revised scope</button></div>
+ <div class="cols c21">${body}
+  <div style="display:flex;flex-direction:column;gap:11px">
+   <div class="card"><h3>Summary</h3>
+    <div class="kpi2" style="border-left-color:#d64545"><b>${SOW.filter(r=>r[3]==='miss').length}</b><span>studies missing for this project</span></div>
+    <div class="kpi2" style="border-left-color:#f29f05;margin-top:7px"><b>${SOW.filter(r=>r[3]==='gap').length}</b><span>proposed but insufficient</span></div>
+    <div class="kpi2" style="border-left-color:#6b4fa0;margin-top:7px"><b>${SOW.filter(r=>r[3]==='red').length}</b><span>possibly redundant</span></div></div>
+   <div class="card"><h3>What drives the additions</h3><ul class="tight" style="margin:0;padding-left:16px;font-size:12px;line-height:1.6">
+    <li>Mangrove at the shoreline crossing, ${f2(DIST_BIO_ANY[4])} km from the footprint, triggers a condition survey.</li>
+    <li>Impulsive piling within ${f2(DIST_OVL_ANY[0])} km of a declared protected area triggers noise measurement and modelling.</li>
+    <li>A continuous produced-water discharge with additives triggers ecotoxicological testing.</li>
+    <li>Stack emissions trigger air dispersion modelling to demonstrate SAES-A-102 compliance.</li></ul></div></div></div>`;
+ document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{sowTab=+b.dataset.st;renderSow();});
+ const d=document.getElementById('sowDl');if(d)d.onclick=()=>dl('Revised_Scope_of_Work_draft.txt',sowText());
+}
+function sowText(){
+ const add=SOW.filter(r=>r[3]==='miss'||r[3]==='gap'),red=SOW.filter(r=>r[3]==='red');
+ return `REVISED SCOPE OF WORK (DRAFT, GENERATED)
+Project: ${PROJ.name}
+Prepared for: ${PROJ.prop}   Jurisdiction: ${PROJ.jur}
+Basis: SAEP-13, NCEC Environmental Law and Executive Regulations, SAES-A-102, RCER-2015 (inshore components)
+
+1. RETAINED FROM SCOPE OF WORK REV B
+${SOW.filter(r=>r[3]==='ok').map((r,i)=>`   1.${i+1} ${r[0]} - ${r[2]}`).join('\n')}
+
+2. STRENGTHENED INVESTIGATIONS
+${add.filter(r=>r[3]==='gap').map((r,i)=>`   2.${i+1} ${r[0]}
+        Proposed: ${r[2]}
+        Required: ${r[4]}`).join('\n')}
+
+3. ADDITIONAL INVESTIGATIONS REQUIRED
+${add.filter(r=>r[3]==='miss').map((r,i)=>`   3.${i+1} ${r[0]}
+        Justification: ${r[4]}`).join('\n')}
+
+4. ITEMS THAT MAY BE REMOVED
+${red.map((r,i)=>`   4.${i+1} ${r[0]} - ${r[4]}`).join('\n')}
+
+5. SAMPLING DESIGN
+   5.1 ${ST.length} stations, ${ST.filter(s=>s.imp).length} impact and ${ST.filter(s=>!s.imp).length} reference.
+   5.2 Every mapped habitat within the ${buf<1?buf*1000+' m':buf+' km'} screening buffer carries at least one station.
+   5.3 Two seasons, covering the summer stratified period and the winter mixed period.
+   5.4 Water depth, position fix and field conditions recorded at every station.
+   5.5 Coordinates issued as a GIS layer in EPSG:32639.
+
+6. DELIVERABLES
+   6.1 Baseline data report with the full analytical dataset.
+   6.2 Calibrated dispersion model report, with the measured current record used for calibration.
+   6.3 Revised EIA chapters for the items in sections 2 and 3 above.
+   6.4 Monitoring plan with stations, frequency, methods and action levels.
+
+7. QUALITY ASSURANCE
+   7.1 Accredited laboratory; detection limits below the comparison values used in the assessment.
+   7.2 Field duplicates and blanks at 10 per cent of stations, reported with the results.
+   7.3 Chain of custody for every sample.
+
+Generated by the EIA review portal for reviewer editing. Not an issued scope of work.`;
+}
+
+// ============================================================ findings register
+let fFil={sev:-1,disc:-1,st:'all'};
+function renderFind(){
+ let rows=FIND.filter(f=>(fFil.sev<0||f.sev===fFil.sev)&&(fFil.disc<0||f.disc===fFil.disc)&&(fFil.st==='all'||f.status===fFil.st));
+ rows=rows.slice().sort((a,b)=>a.sev-b.sev||a.id.localeCompare(b.id));
+ document.getElementById('sec-find').innerHTML=`
+ <div class="h1row"><h2>Deficiency register</h2><span class="lead">${rows.length} of ${FIND.length} findings shown · accept, reject or edit each one</span></div>
+ <div class="tools" style="margin-bottom:8px">
+  <select id="fSev"><option value="-1">All severities</option>${SEV.map((s,i)=>`<option value="${i}" ${fFil.sev===i?'selected':''}>${s}</option>`).join('')}</select>
+  <select id="fDis"><option value="-1">All disciplines</option>${DISC.map((s,i)=>`<option value="${i}" ${fFil.disc===i?'selected':''}>${s}</option>`).join('')}</select>
+  <select id="fSt">${['all','open','accepted','rejected','edited'].map(s=>`<option value="${s}" ${fFil.st===s?'selected':''}>${s==='all'?'Any status':s}</option>`).join('')}</select>
+  <button class="btn" id="fCsv">Export the register</button>
+  <span class="mini">Columns follow the agreed register format: reference, section, page, discipline, deficiency, evidence, clause, severity, action, status.</span></div>
+ <table class="t"><tr><th>Ref</th><th>Section</th><th>Page</th><th>Discipline</th><th>Deficiency and evidence</th><th>Clause</th><th>Severity</th><th>Type</th><th>Corrective action</th><th>Reviewer</th></tr>
+ ${rows.map(f=>`<tr>
+  <td><a class="btn sm" data-open="${f.id}">${f.id}</a></td><td class="mini">${esc(f.sec)}</td><td class="mini">${f.pg||'-'}</td><td class="mini">${DISC[f.disc]}</td>
+  <td><b>${esc(f.txt)}</b><br><span class="mini">${esc(f.evid)}</span>${f.note?`<br><span class="mini" style="color:#a23b72"><b>Reviewer note:</b> ${esc(f.note)}</span>`:''}</td>
+  <td class="mini">${esc(f.rule)||'-'}</td><td>${sevChip(f.sev)}</td><td class="mini">${f.sev<=4?KIND[f.kind]:'-'}</td><td class="mini">${esc(f.act)}</td>
+  <td style="white-space:nowrap"><button class="btn sm" data-ac="${f.id}" ${f.status==='accepted'?'style="background:#2fa66a;color:#fff;border-color:#2fa66a"':''}>Accept</button>
+   <button class="btn sm" data-rj="${f.id}" ${f.status==='rejected'?'style="background:#d64545;color:#fff;border-color:#d64545"':''}>Reject</button>
+   <button class="btn sm" data-ed="${f.id}">Comment</button></td></tr>`).join('')}</table>
+ <p class="note2">Every finding is advisory until a reviewer accepts it. Rejected findings are kept with the reason and excluded from the counts.</p>`;
+ document.getElementById('fSev').onchange=e=>{fFil.sev=+e.target.value;renderFind();};
+ document.getElementById('fDis').onchange=e=>{fFil.disc=+e.target.value;renderFind();};
+ document.getElementById('fSt').onchange=e=>{fFil.st=e.target.value;renderFind();};
+ document.getElementById('fCsv').onclick=()=>dl('deficiency_register.csv',
+  'Ref,Section,Page,Discipline,Deficiency,Evidence,Clause,Severity,Type,Corrective action,Status,Reviewer note\n'+
+  FIND.map(f=>[f.id,f.sec,f.pg,DISC[f.disc],f.txt,f.evid,f.rule,SEV[f.sev],f.sev<=4?KIND[f.kind]:'',f.act,f.status,f.note]
+   .map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');
+ const set=(a,s)=>{const f=FIND.find(x=>x.id===a);f.status=f.status===s?'open':s;renderFind();renderDash();};
+ document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>set(b.dataset.ac,'accepted'));
+ document.querySelectorAll('[data-rj]').forEach(b=>b.onclick=()=>set(b.dataset.rj,'rejected'));
+ document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const f=FIND.find(x=>x.id===b.dataset.ed);
+  const t=prompt('Reviewer comment for '+f.id,f.note||'');if(t!==null){f.note=t;if(t)f.status='edited';renderFind();renderDash();}});
+ document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openDoc(b.dataset.open));
+}
+// ============================================================ document viewer
+let curDoc=null;
+function openDoc(id){curDoc=id;go('doc');}
+function renderDoc(){
+ const f=FIND.find(x=>x.id===curDoc)||FIND[0];
+ const page=f.pg||'Appendix';
+ document.getElementById('sec-doc').innerHTML=`
+ <div class="card" style="width:270px;flex:none;overflow:auto"><h3>Documents</h3>
+  ${DOCS.map(d=>`<div class="fitem" style="margin-bottom:4px"><span class="nm">${esc(d.n)}</span></div>`).join('')}
+  <h3 style="margin-top:11px">Findings on this page</h3>
+  ${FIND.filter(x=>x.pg===f.pg).map(x=>`<div style="margin:4px 0"><a class="btn sm" data-open="${x.id}">${x.id}</a> <span class="mini">${esc(x.txt)}</span></div>`).join('')}
+  <h3 style="margin-top:11px">Jump to a finding</h3>
+  <select id="dSel">${FIND.map(x=>`<option value="${x.id}" ${x.id===f.id?'selected':''}>${x.id} · ${x.sec}</option>`).join('')}</select></div>
+ <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px">
+  <div class="h1row"><h2>Document viewer</h2><span class="lead">EIA Technical Report Rev 0 · ${esc(f.sec)} · page ${page}</span></div>
+  <div class="docv" style="flex:1">
+   <div class="pg">Page ${page} · ${esc(f.sec)}</div>
+   <h4>${esc(f.sec)}</h4>
+   <p>${esc(PAGE_LEAD[f.disc]||PAGE_LEAD[0])}</p>
+   <p><mark>${esc(f.evid)}</mark></p>
+   <p>The chapter continues with the tabulated results and a short discussion of the predicted change against the baseline condition. Figures referenced in this section are reproduced in Appendix F.</p>
+   <div class="pg">Portal note</div>
+   <p style="font-size:12px"><b>${f.id} · ${SEV[f.sev]}</b> &mdash; ${esc(f.txt)}.<br>
+    <b>Clause:</b> ${esc(f.rule)||'internal consistency'}<br><b>Action:</b> ${esc(f.act)}</p>
+   <p class="mini">Example page content. In the built system this pane shows the uploaded document itself, scrolled to the cited page, with the evidence highlighted.</p></div></div>
+ <div class="card" style="width:230px;flex:none"><h3>Evidence trail</h3>
+  <ol class="tight" style="margin:0;padding-left:16px;font-size:12px;line-height:1.6">
+   <li>Section located by structure extraction</li><li>Evidence sentence retrieved</li><li>Clause matched in the knowledge base</li>
+   <li>Severity proposed by the rule engine</li><li>Reviewer decides</li></ol>
+  <p class="mini" style="margin-top:8px">No finding is produced without a retrievable source sentence and a retrievable clause.</p></div>`;
+ document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openDoc(b.dataset.open));
+ document.getElementById('dSel').onchange=e=>openDoc(e.target.value);
+}
+const PAGE_LEAD=['The baseline survey was carried out from a chartered vessel over the dates given in Table 5-1. Stations were positioned by DGPS and sampled with a grab, with divers deployed on the reef transects.',
+ 'Water column measurements were taken with a calibrated multiparameter sonde, and samples were analysed by an accredited laboratory against the parameter list in Table 5-6.',
+ 'Sediment samples were collected with a stainless steel grab, homogenised and subsampled for metals, hydrocarbons and grain size.',
+ 'The hydrodynamic model was set up on a curvilinear grid covering the project area, forced by tide and wind, and run for the summer condition.',
+ 'Emission rates were derived from the equipment schedule and the expected operating profile, and are presented in Table 6-4.',
+ 'The socio-economic setting was characterised from published statistics and a desk review of the fishing activity in the area.',
+ 'Waste streams generated during construction and operation are listed with their expected quantities and handling route.',
+ 'The risk assessment considers the credible failure cases for the pipeline and the platform, with the consequences ranked on the matrix in Table 10-2.',
+ 'The environmental management section sets out the commitments carried into construction and operation, and the party responsible for each.'];
+// ============================================================ comparison
+const CMP=[['C-01','Calibration of the dispersion model','resolved','Section 6.4.2 rewritten, calibration figure and skill statistics added'],
+ ['C-02','Seasonal modelling cases','partial','Winter case added; transitional season still not simulated'],
+ ['C-03','Coral survey effort','resolved','Nine transects, three reference transects, reported in Rev 1 Appendix C'],
+ ['C-04','Sediment normalisation','resolved','Metals normalised to aluminium, natural ranges applied'],
+ ['C-05','Second water quality season','unresolved','Rev 1 states the second survey is planned; no data submitted'],
+ ['C-06','Cumulative impacts','partial','Two projects now named; no quantitative assessment of turbidity overlap'],
+ ['C-07','Mitigation register','resolved','Register added with owner, timing and verification'],
+ ['C-08','Monitoring plan detail','resolved','Stations, frequency and action levels added'],
+ ['C-09','Ambient air quality demonstration','unresolved','Emission table unchanged, no ground-level result'],
+ ['C-10','RCER-2015 section','partial','Reference added in Section 3.1; discharge limits not applied'],
+ ['C-11','Station coordinate inconsistency','resolved','MS-07 corrected, GIS layer reissued'],
+ ['C-12','Hydrotest water disposal','resolved','Additives, treatment and disposal route described']];
+function renderCmp(){
+ const C={resolved:['s5','Resolved'],partial:['s2','Partially resolved'],unresolved:['s1','Unresolved']};
+ const n=k=>CMP.filter(c=>c[2]===k).length;
+ document.getElementById('sec-cmp').innerHTML=`
+ <div class="h1row"><h2>Report comparison</h2><span class="lead">EIA Rev 0 against EIA Rev 1 with responses to reviewer comments</span></div>
+ <div class="cols c21">
+  <div class="card"><h3>Comment close-out register</h3>
+   <table class="t"><tr><th>Ref</th><th>Reviewer comment</th><th>Status</th><th>Consultant response and what changed</th></tr>
+   ${CMP.map(c=>`<tr><td><b>${c[0]}</b></td><td>${c[1]}</td><td><span class="sev ${C[c[2]][0]}">${C[c[2]][1]}</span></td><td class="mini">${c[3]}</td></tr>`).join('')}</table></div>
+  <div style="display:flex;flex-direction:column;gap:11px">
+   <div class="card"><h3>Close-out</h3>
+    <div class="pbar"><i style="width:${n('resolved')/CMP.length*100}%;background:#2fa66a"></i><i style="width:${n('partial')/CMP.length*100}%;background:#f29f05"></i><i style="width:${n('unresolved')/CMP.length*100}%;background:#d64545"></i></div>
+    <p class="mini" style="margin-top:6px">${n('resolved')} resolved, ${n('partial')} partially resolved, ${n('unresolved')} unresolved, of ${CMP.length} comments.</p></div>
+   <div class="card"><h3>Detected changes between revisions</h3>
+    <div class="diff"><div>Section 6.4.2</div>
+     <div><span class="del">The model was run for representative summer conditions.</span></div>
+     <div><span class="add">The model was run for summer and winter conditions and calibrated against the current record from station CM-02, with an index of agreement of 0.81.</span></div>
+     <div style="margin-top:7px">Table 5-4, station MS-07</div>
+     <div><span class="del">27 12.400 N</span> <span class="add">27 11.374 N</span></div>
+     <div style="margin-top:7px">Section 7.6</div>
+     <div><span class="add">Two approved projects within 5 km are identified. A quantitative overlap assessment is not presented.</span></div></div>
+    <p class="mini" style="margin-top:7px">Text and numerical changes are detected automatically; tables and figures are compared where the structure allows it.</p></div>
+   <div class="card" style="border-left:4px solid #d64545"><h3>Newly introduced inconsistency</h3>
+    <p style="margin:0;font-size:12px">Rev 1 Section 6.4.2 reports an index of agreement of 0.81, while Appendix F Table F-3 of the same revision gives 0.68 for the same comparison. One of the two is wrong.</p></div></div></div>`;
+}
+
+// ============================================================ report generation
+const LAT0=27.00,LON0=49.60;
+const toLL=(x,y)=>[+(LON0+x/(111.320*Math.cos(LAT0*Math.PI/180))).toFixed(5),+(LAT0+y/110.574).toFixed(5)];
+function geojson(){
+ const fc={type:'FeatureCollection',name:'EIA_review_export_illustrative',crs:{type:'name',properties:{name:'urn:ogc:def:crs:OGC:1.3:CRS84'}},features:[]};
+ ST.forEach(s=>fc.features.push({type:'Feature',properties:{id:s.id,role:s.prop?'Proposed':(s.imp?'Impact':'Reference')},
+  geometry:{type:'Point',coordinates:toLL(s.x,s.y)}}));
+ const poly=(p,n)=>({type:'Feature',properties:{name:n},geometry:{type:'Polygon',coordinates:[p.map(q=>toLL(q[0],q[1])).concat([toLL(p[0][0],p[0][1])])]}});
+ fc.features.push(poly(PLAT,'Platform footprint'),poly(PIPE,'Pipeline corridor'),poly(DREDGE,'Dredge area'));
+ BIO.forEach(b=>fc.features.push(poly(b.p,b.n)));
+ return JSON.stringify(fc,null,1);
+}
+function reviewHTML(){
+ const c=counts();
+ return `<!DOCTYPE html><meta charset="utf-8"><title>EIA technical review report</title>
+<style>body{font:13px/1.6 Segoe UI,Arial,sans-serif;max-width:1000px;margin:28px auto;color:#1d2b38;padding:0 18px}
+h1{color:#0e2841}h2{color:#a23b72;border-bottom:2px solid #a23b72;padding-bottom:3px;margin-top:26px}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #cfdbe4;padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#eef4f7}.n{color:#5b6b7b;font-size:12px}</style>
+<h1>EIA technical review report</h1>
+<p class="n">${esc(PROJ.name)}<br>Proponent ${esc(PROJ.prop)} · Consultant ${esc(PROJ.cons)}<br>
+Document reviewed: EIA Technical Report Rev 0 · ${esc(PROJ.cat)} · ${esc(PROJ.jur)}<br>
+Generated by the KFUPM-ARCEMS EIA review portal, Phase VIII demonstration. Advisory only.</p>
+<h2>Summary</h2>
+<p>${c[0]} critical, ${c[1]} major and ${c[2]} minor deficiencies were identified, with ${c[3]} points requiring clarification.
+${REG.filter(r=>r[3]!=='met').length} of ${REG.length} regulatory requirements screened are not yet satisfied by the submission.
+${AREAS.filter(a=>a[1]>=2).length} of ${AREAS.length} review areas are technically inadequate or missing.</p>
+<h2>Deficiency register</h2>
+<table><tr><th>Ref</th><th>Section</th><th>Page</th><th>Discipline</th><th>Deficiency</th><th>Clause</th><th>Severity</th><th>Action</th><th>Status</th></tr>
+${FIND.map(f=>`<tr><td>${f.id}</td><td>${esc(f.sec)}</td><td>${f.pg||''}</td><td>${DISC[f.disc]}</td><td>${esc(f.txt)}<br><span class="n">${esc(f.evid)}</span></td>
+<td>${esc(f.rule)}</td><td>${SEV[f.sev]}</td><td>${esc(f.act)}</td><td>${f.status}${f.note?' · '+esc(f.note):''}</td></tr>`).join('')}</table>
+<h2>Regulatory screening</h2>
+<table><tr><th>Instrument</th><th>Requirement</th><th>Status</th><th>Basis</th></tr>
+${REG.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</table>
+<h2>Spatial screening</h2>
+<p>Total footprint ${f1(ha(A_TOT))} ha. Habitat directly intersected ${f1(ha(BIO.reduce((s,_,i)=>s+bioWithin(i,0.0001),0)))} ha.
+Nearest coral reef ${f2(Math.min(DIST_BIO_ANY[0],DIST_BIO_ANY[1]))} km, nearest seagrass ${f2(Math.min(DIST_BIO_ANY[2],DIST_BIO_ANY[3]))} km,
+nearest protected area ${f2(DIST_OVL_ANY[0])} km. Screening buffer ${buf<1?buf*1000+' m':buf+' km'}.</p>
+<h2>Limitations</h2>
+<p>This review was produced by an AI-assisted decision-support tool from an illustrative dataset. Findings are advisory, require expert validation,
+and are not a compliance determination. Rule editions must be confirmed against the issued documents.</p>`;
+}
+function renderRep(){
+ const items=[['EIA technical review report','Full review with register, screening and limitations','HTML','rep'],
+  ['Detailed deficiency register','All columns, reviewer status and notes','CSV','reg'],
+  ['Reviewer comment sheet','Open findings only, formatted for the consultant','CSV','cmt'],
+  ['Consultant response register','Comment close-out across revisions','CSV','rsp'],
+  ['Revised Scope of Work','Draft generated from the findings','TXT','sow'],
+  ['Revised sampling design','Station coordinates and roles','CSV','st'],
+  ['GIS export','Stations, footprint and habitats','GeoJSON','geo'],
+  ['Executive summary','One page for senior management','HTML','exe'],
+  ['Regulatory screening matrix','Instrument, requirement, status, basis','CSV','rgm']];
+ document.getElementById('sec-rep').innerHTML=`
+ <div class="h1row"><h2>Report generation</h2><span class="lead">Exports run offline from the current review state</span></div>
+ <div class="cols c3">${items.map(it=>`<div class="card"><h3>${it[0]}</h3><p style="margin:0 0 8px;font-size:12px">${it[1]}</p>
+  <button class="btn pri" data-ex="${it[3]}">Export ${it[2]}</button></div>`).join('')}</div>
+ <div class="card" style="margin-top:11px"><h3>Other formats</h3>
+  <div class="tools"><span class="chip">PDF</span><span class="chip">Microsoft Word</span><span class="chip">Microsoft Excel</span><span class="chip">Shapefile</span></div>
+  <p class="note2">These four need the document service and the GIS service of the built system. In this demonstration the same content is exported as HTML, CSV and GeoJSON, which open in Word, Excel and any GIS package.</p></div>`;
+ const ex={rep:()=>dl('EIA_technical_review_report.html',reviewHTML(),'text/html'),
+  reg:()=>document.getElementById('fCsv')?0:0,
+  cmt:()=>dl('reviewer_comment_sheet.csv','Ref,Section,Page,Severity,Comment to the consultant,Required action\n'+
+    FIND.filter(f=>f.status!=='rejected'&&f.sev<=4).map(f=>[f.id,f.sec,f.pg,SEV[f.sev],f.txt,f.act].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv'),
+  rsp:()=>dl('consultant_response_register.csv','Ref,Comment,Status,Response and change\n'+
+    CMP.map(c=>c.map(v=>'"'+v+'"').join(',')).join('\n'),'text/csv'),
+  sow:()=>dl('Revised_Scope_of_Work_draft.txt',sowText()),
+  st:()=>dl('sampling_stations.csv','Station,East_km,North_km,Role\n'+ST.map(s=>`${s.id},${f2(s.x)},${f2(s.y)},${s.prop?'Proposed':(s.imp?'Impact':'Reference')}`).join('\n'),'text/csv'),
+  geo:()=>dl('eia_review_export.geojson',geojson(),'application/geo+json'),
+  rgm:()=>dl('regulatory_screening_matrix.csv','Instrument,Requirement,Applies,Status,Basis\n'+REG.map(r=>r.map(v=>'"'+v+'"').join(',')).join('\n'),'text/csv'),
+  exe:()=>dl('executive_summary.html',`<!DOCTYPE html><meta charset="utf-8"><title>Executive summary</title>
+<body style="font:14px/1.65 Segoe UI,Arial;max-width:820px;margin:30px auto;padding:0 18px;color:#1d2b38">
+<h1 style="color:#0e2841">Executive summary</h1><p style="color:#5b6b7b">${esc(PROJ.name)} · EIA Technical Report Rev 0</p>
+<p>The submission is complete in structure but not yet adequate in content. ${counts()[0]} critical and ${counts()[1]} major deficiencies
+were identified, concentrated in dispersion modelling, cumulative impacts, air quality and the Royal Commission requirements for the inshore components.</p>
+<p>The two critical items should be returned before the technical review continues: the dispersion model is not calibrated against measured currents,
+and the cumulative impact assessment does not consider the two approved projects within 5 km.</p>
+<p>Spatial screening gives a total footprint of ${f1(ha(A_TOT))} ha, with the nearest coral reef ${f2(Math.min(DIST_BIO_ANY[0],DIST_BIO_ANY[1]))} km
+and the declared protected area ${f2(DIST_OVL_ANY[0])} km from the works.</p>
+<p style="color:#5b6b7b;font-size:12.5px">AI-assisted review. Advisory only, requires expert validation, not a compliance determination.</p>`,'text/html')};
+ document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const k=b.dataset.ex;
+  if(k==='reg')dl('deficiency_register.csv','Ref,Section,Page,Discipline,Deficiency,Evidence,Clause,Severity,Action,Status,Note\n'+
+    FIND.map(f=>[f.id,f.sec,f.pg,DISC[f.disc],f.txt,f.evid,f.rule,SEV[f.sev],f.act,f.status,f.note].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');
+  else ex[k]();});
+}
+// ============================================================ knowledge base + links
+function renderKB(){
+ document.getElementById('sec-kb').innerHTML=`
+ <div class="h1row"><h2>Regulatory and technical knowledge base</h2><span class="lead">Retrieval with a verified rule engine, version controlled</span></div>
+ <div class="cols c21"><div class="card">
+  <table class="t"><tr><th>Source</th><th>Covers</th><th>Version or date</th><th>Jurisdiction</th><th>State</th></tr>
+  ${KB.map(k=>`<tr><td><b>${k[0]}</b></td><td class="mini">${k[1]}</td><td class="mini">${k[2]}</td><td class="mini">${k[3]}</td>
+   <td><span class="sev ${k[4]==='loaded'?'s5':k[4]==='indexed'?'s3':'s2'}">${k[4]}</span></td></tr>`).join('')}</table>
+  <p class="note2">Clause-level traceability is kept for every source: instrument, clause, effective date and jurisdiction. The portal never states a requirement that cannot be retrieved, and never invents a clause reference.</p></div>
+  <div style="display:flex;flex-direction:column;gap:11px">
+   <div class="card"><h3>How a finding is produced</h3><ol class="tight" style="margin:0;padding-left:16px;font-size:12px;line-height:1.6">
+    <li>The uploaded document is segmented and indexed.</li><li>Retrieval brings back the candidate clauses for the project attributes.</li>
+    <li>A deterministic rule engine decides applicability, so the applicability does not depend on the language model.</li>
+    <li>The language model drafts the finding wording from the retrieved evidence.</li>
+    <li>The finding is rejected automatically if the evidence sentence or the clause cannot be cited.</li>
+    <li>The reviewer accepts, edits or rejects, and the decision is kept for improvement.</li></ol></div>
+   <div class="card" style="border-left:4px solid #f29f05"><h3>Governance</h3><ul class="tight" style="margin:0;padding-left:16px;font-size:12px;line-height:1.6">
+    <li>Human validation of every AI-generated finding.</li><li>Role-based access, with historical EIA reports restricted.</li>
+    <li>Confidential documents stay inside the approved environment.</li><li>Review history and audit trail for every decision.</li>
+    <li>Knowledge-base version control, with retention and deletion controls.</li><li>Uncertain conclusions are marked, not hidden.</li></ul></div></div></div>`;
+}
+const TOOLS=[['Study 1 · Marine discharge planner','../study1-discharge-planner/index.html','Predicted concentrations at the mixing-zone edge feed the discharge chapters, and the modelling adequacy check.','#2463a8'],
+ ['Study 2 · Gulf chemical risk explorer','../study2-chemical-risk/index.html','Temperature-dependent toxicity of discharged chemicals, for the exposure and effects assessment.','#c1571f'],
+ ['Study 3 · Pipeline decommissioning comparer','../study3-pipeline-options/index.html','Comparative assessment of decommissioning options, for the alternatives chapter.','#5b6b7b'],
+ ['Study 4 · Sediment contaminant baseline checker','../study4-natural-baselines/index.html','Natural ranges by field area, used to judge whether a sediment result is enrichment.','#6b4fa0']];
+function renderLink(){
+ document.getElementById('sec-link').innerHTML=`
+ <div class="h1row"><h2>Phase VIII tools</h2><span class="lead">The portal is the platform the other four studies feed</span></div>
+ <div class="cols c4">${TOOLS.map(t=>`<a class="card" href="${t[1]}" style="text-decoration:none;color:inherit;border-top:5px solid ${t[2]?t[3]:'#999'}">
+  <h3 style="color:${t[3]}">${t[0]}</h3><p style="margin:0;font-size:12px">${t[2]}</p>
+  <p style="margin:9px 0 0;font-weight:700;color:${t[3]};font-size:12px">Open the tool &rarr;</p></a>`).join('')}</div>
+ <div class="card" style="margin-top:11px"><h3>How the five fit together</h3>
+  <ul class="tight" style="margin:0;padding-left:16px;font-size:12.5px;line-height:1.65">
+   <li>Study 1 predicts what reaches the receptors. The portal checks whether that prediction is defensible, and imports the predicted concentrations.</li>
+   <li>Study 2 says what those concentrations do to Gulf species at Gulf temperatures, including the seasonal effect.</li>
+   <li>Study 3 compares decommissioning options, which is the alternatives chapter for an end-of-life project.</li>
+   <li>Study 4 supplies the natural sediment ranges, so an EIA result can be judged as enrichment or as natural variation.</li>
+   <li>The portal holds the regulatory knowledge, the spatial screening and the review record, and is where the four scientific outputs are used.</li></ul></div>`;
+}
+
+// ============================================================ AI assistant (simulated)
+const ANS=[
+ {q:'Summarise this EIA report',k:'summary summarise overview',a:()=>`The report covers an offshore platform, an ${f1(ROUTE_LEN)} km pipeline and a shoreline crossing,
+  with continuous produced-water and cooling-water discharge. Structure follows the scoping report and all required chapters are present.
+  Content is uneven: baseline, modelling and cumulative assessment carry the weaknesses, while project description and management measures are sound.
+  <b>${counts()[0]} critical</b> and <b>${counts()[1]} major</b> deficiencies were raised across ${new Set(FIND.map(f=>f.disc)).size} disciplines.`,
+  c:'EIA Rev 0, Sections 1 to 11 · scoping report Appendix A'},
+ {q:'Provide an executive summary',k:'executive management senior brief',a:()=>`For senior management: the submission is not yet approvable.
+  Two items must go back before anything else is reviewed, the uncalibrated dispersion model and the absent cumulative assessment.
+  Three regulatory gaps carry schedule risk: ambient air quality is not demonstrated, RCER-2015 is not addressed for the inshore components,
+  and the mixing zone is assumed rather than agreed. The spatial screening shows ${f1(ha(A_TOT))} ha of footprint with the nearest reef at ${f2(Math.min(DIST_BIO_ANY[0],DIST_BIO_ANY[1]))} km.`,
+  c:'Review dashboard · regulatory screening matrix'},
+ {q:'Identify the ten most significant deficiencies',k:'ten significant worst top deficiencies',a:()=>FIND.filter(f=>f.sev<=1).slice(0,10)
+  .map((f,i)=>`${i+1}. <b>${f.id}</b> ${esc(f.txt)} <span class="mini">(${esc(f.sec)})</span>`).join('<br>'),
+  c:'Deficiency register, sorted by severity'},
+ {q:'Explain the marine environmental impacts',k:'marine impact habitat ecology effects',a:()=>`Direct habitat loss of about
+  <b>${f1(ha(BIO.reduce((s,_,i)=>s+bioWithin(i,0.0001),0)))} ha</b>, almost all of it seagrass along the pipeline corridor and the dredge area.
+  Indirect effects to assess: turbidity from trenching and dredging reaching the seagrass beds, underwater noise from piling with a declared protected area
+  ${f2(DIST_OVL_ANY[0])} km away, and produced-water exposure at the platform. The coral reef is ${f2(Math.min(DIST_BIO_ANY[0],DIST_BIO_ANY[1]))} km away,
+  so a direct effect is unlikely, but the plume prediction that would confirm this is the one the review found uncalibrated.`,
+  c:'GIS screening, 50 m grid · findings D-01, D-03, D-11',u:'The turbidity and noise conclusions depend on modelling that the submission does not yet provide.'},
+ {q:'Evaluate the sampling design',k:'sampling design stations survey adequacy',a:()=>{const a=sampAssess();
+  return `${a.checks.filter(c=>c[1]).length} of ${a.checks.length} design checks are met. Weakest points: ${a.checks.filter(c=>!c[1]).slice(0,3).map(c=>c[0].toLowerCase()).join('; ')}.
+  ${a.gaps.length?`<b>${a.gaps.length} mapped habitats</b> carry no station: ${a.gaps.map(g=>g.n.toLowerCase()).join(', ')}.`:'Every mapped habitat now carries a station.'}
+  The station list also contains a coordinate inconsistency, finding D-13.`;},
+  c:'Sampling design assessment · Table 5-4 and Appendix C'},
+ {q:'Is the dispersion model adequately validated?',k:'dispersion model validated calibration modelling',a:()=>`No. Section 6.4.2 presents the model set-up and one validation figure,
+  with no comparison against measured current speed or direction and no skill statistic. Boundary conditions, grid resolution near the outfall and the time step are not reported,
+  so the result cannot be reproduced. Seasonal coverage is summer only, which matters in the Gulf where the current regime reverses.
+  These are findings <b>D-01</b> (critical), <b>D-02</b> and <b>D-22</b>.`,
+  c:'EIA Rev 0 p. 142 and p. 147 · Appendix F'},
+ {q:'Evaluate the sediment quality assessment',k:'sediment quality metals guideline normalise',a:()=>`The assessment compares metal concentrations directly with a single guideline value,
+  without accounting for grain size or aluminium content. Sediment type alone can move metal concentrations several fold between stations in the same field area,
+  so an exceedance read this way is not evidence of contamination. Two detection limits, cadmium and mercury, sit above the comparison values used, which makes those rows uninterpretable.
+  Findings <b>D-04</b> and <b>D-18</b>. The approach in Phase VIII Study 4 gives the natural range to compare against.`,
+  c:'EIA Rev 0 Section 5.4 · Appendix C laboratory report'},
+ {q:'Are the proposed mitigation measures adequate?',k:'mitigation measures adequate commitments',a:()=>`Not as written. The measures are a list of general commitments with no responsible party,
+  no timing and no verification method, so none of them can be audited during construction. The monitoring plan that would confirm them has parameters but no stations, frequency or action levels.
+  Findings <b>D-07</b> and <b>D-08</b>.`,c:'EIA Rev 0 Sections 8.2 and 9.1'},
+ {q:'Identify potential inconsistencies in the report',k:'inconsistency inconsistent contradiction conflict',a:()=>`Three.
+  Station MS-07 is given 1.9 km apart between Table 5-4 and Appendix C (<b>D-13</b>).
+  Section 4.3 states two sampling seasons were planned while Section 5.3 reports one (<b>D-05</b>).
+  The conclusion states no significant residual impact while the cumulative and air quality assessments remain incomplete (<b>D-21</b>).
+  In Rev 1 a fourth appears: the index of agreement is 0.81 in Section 6.4.2 and 0.68 in Appendix F Table F-3.`,
+  c:'EIA Rev 0 and Rev 1, cross-reference check'},
+ {q:'Compare the proposed studies with the applicable requirements',k:'compare studies requirements scope sufficient',a:()=>`Against this project type, location and discharge profile:
+  <b>${SOW.filter(r=>r[3]==='miss').length} studies are missing</b> (${SOW.filter(r=>r[3]==='miss').map(r=>r[0].toLowerCase()).join(', ')}),
+  <b>${SOW.filter(r=>r[3]==='gap').length} are proposed but insufficient</b>, and
+  <b>${SOW.filter(r=>r[3]==='red').length} appear redundant</b> given data the proponent already holds.`,
+  c:'Scope of Work Rev B · scope of work assessment'},
+ {q:'Provide reviewer comments for the consultant',k:'reviewer comments consultant letter return',a:()=>`A comment sheet with ${FIND.filter(f=>f.sev<=3&&f.status!=='rejected').length} items is ready for export,
+  ordered by severity and written as actions rather than observations. The two critical items are listed first with the reason the review cannot continue without them.
+  Export it from Report generation, or as CSV from the register.`,c:'Deficiency register · reviewer comment sheet'},
+ {q:'Generate a revised Scope of Work',k:'generate revised scope sow draft',a:()=>`A draft is generated from the findings and the project attributes:
+  retained items, strengthened investigations, additional investigations with a justification each, items that may be removed, the sampling design and the quality assurance clauses.
+  Open the Scope of work section and the Generate tab, or export it directly.`,c:'Scope of work · generated draft'},
+ {q:'Identify missing environmental monitoring requirements',k:'monitoring missing frequency plan',a:()=>`The plan names parameters only. Missing: station coordinates,
+  frequency and duration, analytical methods with detection limits, action levels that trigger a response, the reporting route, and the monitoring that verifies each mitigation measure.
+  For the inshore components the Royal Commission monitoring and reporting requirements are not addressed at all. Findings <b>D-08</b> and <b>D-13</b>.`,
+  c:'EIA Rev 0 Section 9.1 · RCER-2015'},
+ {q:'Provide a brief summary for senior management',k:'brief short senior management one page',a:()=>`Two blockers, five regulatory gaps, no approval before they close.
+  Expect one more revision cycle. The scientific work needed is survey and modelling effort, not redesign of the project.`,c:'Review dashboard'}];
+function aiSay(cls,html){const b=document.getElementById('aiBody');const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;b.appendChild(d);b.scrollTop=b.scrollHeight;return d;}
+function aiAnswer(q){
+ aiSay('u',esc(q));
+ const ql=q.toLowerCase();
+ let best=null,bs=0;
+ ANS.forEach(a=>{let s=0;a.k.split(' ').forEach(k=>{if(ql.includes(k))s+=2;});
+  if(ql.includes(a.q.toLowerCase().slice(0,14)))s+=4;if(s>bs){bs=s;best=a;}});
+ const d=aiSay('a','<span class="mini">Working through the documents...</span>');
+ setTimeout(()=>{
+  if(!best||bs<2){d.innerHTML=`I cannot answer that from the loaded documents in this demonstration. The built portal answers free questions
+   against the uploaded text; here only the suggested questions are wired up.<span class="unc">Unanswered questions are reported, never guessed.</span>`;}
+  else{d.innerHTML=best.a()+`<span class="cit">Source: ${best.c} · <a data-cit="1">open in the document viewer</a></span>`+
+   (best.u?`<span class="unc">${best.u}</span>`:'');
+   d.querySelectorAll('[data-cit]').forEach(x=>x.onclick=()=>openDoc('D-01'));}
+  document.getElementById('aiBody').scrollTop=9e9;},420);
+}
+function renderAI(){
+ document.getElementById('aiSugg').innerHTML=ANS.map((a,i)=>`<button data-q="${i}">${a.q}</button>`).join('');
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>aiAnswer(ANS[+b.dataset.q].q));
+ document.getElementById('aiGo').onclick=()=>{const i=document.getElementById('aiIn');if(i.value.trim()){aiAnswer(i.value.trim());i.value='';}};
+ document.getElementById('aiIn').onkeydown=e=>{if(e.key==='Enter')document.getElementById('aiGo').click();};
+ document.getElementById('aiClear').onclick=()=>{document.getElementById('aiBody').innerHTML='';greet();};
+ greet();
+}
+function greet(){aiSay('a',`Five documents are loaded for <b>${esc(PROJ.name)}</b>. I can summarise them, test a section against the applicable rules,
+ or work through the register with you. Every answer cites the page or the clause it comes from.
+ <span class="unc">Simulated assistant. In this demonstration the answers are prepared, and the findings are examples.</span>`);}
+// ============================================================ navigation
+const NAV=[['Review',[['dash','Dashboard'],['upload','Upload documents'],['project','Project identification'],
+  ['review','Technical review','crit'],['reg','Regulatory screening','gaps'],['sow','Scope of work']]],
+ ['Evidence',[['doc','Document viewer'],['find','Findings and comments','nfind'],['cmp','Report comparison']]],
+ ['Spatial',[['gis','GIS and marine biotopes'],['samp','Sampling design']]],
+ ['Output',[['rep','Report generation'],['kb','Knowledge base'],['link','Phase VIII tools']]]];
+let cur='dash';
+const SECR={dash:renderDash,upload:renderUpload,project:renderProject,doc:renderDoc,review:renderReview,reg:renderReg,
+ sow:renderSow,gis:renderGIS,samp:renderSamp,find:renderFind,cmp:renderCmp,rep:renderRep,kb:renderKB,link:renderLink};
+function badges(){const c=counts();return {crit:[c[0],'',c[0]?'':'g'],gaps:[REG.filter(r=>r[3]!=='met').length,'','a'],nfind:[FIND.filter(f=>f.status==='open').length,'','a']};}
+function drawNav(){const b=badges();
+ document.getElementById('rail').innerHTML=NAV.map(g=>`<div class="rhead">${g[0]}</div>`+g[1].map(it=>
+  `<button data-go="${it[0]}" class="${cur===it[0]?'on':''}"><span class="dot"></span>${it[1]}
+   ${it[2]&&b[it[2]]?`<span class="pill ${b[it[2]][2]}">${b[it[2]][0]}</span>`:''}</button>`).join('')).join('');
+ document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));}
+function go(id){cur=id;document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+ document.getElementById('sec-'+id).classList.add('on');SECR[id]();drawNav();
+ try{fitSoon();}catch(e){}}
+// ---- init
+
+renderDash();renderUpload();renderProject();renderAI();drawNav();
+
+;
+
+const FW=document.getElementById('fitwrap');
+let fitPending=false;
+function fitScreen(){
+  if(!FW)return;
+  const vw=window.innerWidth, avail=window.innerHeight-1;
+  let k=1;
+  for(let i=0;i<7;i++){
+    FW.style.transform='none';
+    FW.style.width=(vw/k)+'px';
+    const h=FW.scrollHeight;
+    if(h<=avail/k+0.5)break;
+    const nk=Math.max(0.42,(avail/h)*k*0.998);
+    if(nk>=k)break;
+    k=nk;
+  }
+  FW.style.width=(vw/k)+'px';
+  FW.style.transform=k<0.999?'scale('+k+')':'none';
+  document.body.style.overflow=(FW.scrollHeight*k>avail+2)?'auto':'hidden';
+}
+function fitSoon(){if(fitPending)return;fitPending=true;requestAnimationFrame(()=>{requestAnimationFrame(()=>{fitPending=false;fitScreen();});});}
+if(window.ResizeObserver&&FW){let lastH=0;new ResizeObserver(()=>{const h=FW.scrollHeight;if(Math.abs(h-lastH)>2){lastH=h;fitSoon();}}).observe(FW);}
+['input','change','click'].forEach(ev=>document.addEventListener(ev,fitSoon,true));
+window.addEventListener('resize',fitSoon);
+window.addEventListener('load',fitSoon);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSoon);
+fitScreen();
+
+}
+</script>
+</body>
+</html>
